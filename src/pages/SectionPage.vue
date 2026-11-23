@@ -10,15 +10,17 @@
         </div>
         <q-space />
         <q-btn
-          v-if="section === 'votacoes'"
+          v-if="section === 'votacoes' || section === 'missoes'"
           round
           unelevated
           color="secondary"
           icon="add"
-          aria-label="Adicionar votação"
-          to="/votacoes/nova"
+          :aria-label="section === 'missoes' ? 'Adicionar missão' : 'Adicionar votação'"
+          :to="section === 'missoes' ? '/missoes/nova' : '/votacoes/nova'"
         >
-          <q-tooltip>Adicionar votação</q-tooltip>
+          <q-tooltip>{{
+            section === 'missoes' ? 'Adicionar missão' : 'Adicionar votação'
+          }}</q-tooltip>
         </q-btn>
       </div>
 
@@ -27,7 +29,7 @@
         desta seção.
       </div>
 
-      <div class="stats-grid">
+      <div v-if="section !== 'missoes'" class="stats-grid">
         <q-card v-for="stat in page.stats" :key="stat.label" flat bordered class="stat-card">
           <q-card-section class="row items-center no-wrap">
             <q-icon :name="stat.icon" size="28px" color="secondary" class="q-mr-md" />
@@ -75,7 +77,52 @@
           </router-link>
         </div>
       </section>
-      <section v-for="group in page.groups" :key="group.title" class="content-section">
+      <section
+        v-for="missionGroup in section === 'missoes' ? missionGroups : []"
+        :key="missionGroup.title"
+        class="content-section"
+      >
+        <div class="section-heading">
+          <h2>{{ missionGroup.title }}</h2>
+          <p>{{ missionGroup.subtitle }}</p>
+        </div>
+        <p v-if="!missionGroup.items.length" class="item-description">{{ missionGroup.empty }}</p>
+        <div class="items-grid">
+          <router-link
+            v-for="mission in missionGroup.items"
+            :key="`${mission.source}-${mission.id}`"
+            :to="`/missoes/${mission.source}/${encodeURIComponent(mission.id)}`"
+            class="poll-link"
+          >
+            <q-card flat bordered class="item-card"
+              ><q-card-section>
+                <div class="row items-start no-wrap">
+                  <div class="item-icon"><q-icon name="flag" size="24px" /></div>
+                  <div class="col">
+                    <div class="row items-center justify-between q-col-gutter-sm">
+                      <h3 class="col-auto">{{ mission.title }}</h3>
+                      <q-badge
+                        :color="mission.status === 'concluida' ? 'positive' : 'primary'"
+                        :label="mission.status === 'concluida' ? 'Concluída' : 'Em andamento'"
+                        class="q-px-sm q-py-xs"
+                      />
+                    </div>
+                    <div class="item-meta">
+                      Missão {{ mission.type === 'principal' ? 'principal' : 'secundária' }}
+                    </div>
+                    <p class="item-description">{{ mission.description }}</p>
+                  </div>
+                </div>
+              </q-card-section></q-card
+            >
+          </router-link>
+        </div>
+      </section>
+      <section
+        v-for="group in section === 'missoes' ? [] : page.groups"
+        :key="group.title"
+        class="content-section"
+      >
         <div class="section-heading">
           <h2>{{ group.title }}</h2>
           <p>{{ group.subtitle }}</p>
@@ -111,13 +158,36 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { menuPages } from '@/data/menuPages.js'
+import { loadMissions } from '@/data/missions.js'
 
 const props = defineProps({ section: { type: String, required: true } })
 const page = computed(() => menuPages[props.section])
 const localPolls = ref([])
+const missions = ref([])
+const missionGroups = computed(() => [
+  {
+    title: 'Missões em andamento',
+    subtitle: 'Objetivos atuais',
+    empty: 'Nenhuma missão em andamento.',
+    items: missions.value.filter((mission) => mission.status !== 'concluida'),
+  },
+  {
+    title: 'Missões concluídas',
+    subtitle: 'Conquistas da aventura',
+    empty: 'Nenhuma missão concluída.',
+    items: missions.value.filter((mission) => mission.status === 'concluida'),
+  },
+])
+watch(
+  () => props.section,
+  (section) => {
+    if (section === 'missoes') missions.value = loadMissions()
+  },
+  { immediate: true },
+)
 onMounted(() => {
   try {
     const stored = JSON.parse(localStorage.getItem('questboard:polls') || '[]')

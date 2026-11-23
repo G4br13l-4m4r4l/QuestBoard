@@ -10,6 +10,11 @@ const routes = [
       { path: 'campanhas', component: sectionPage, props: { section: 'campanhas' } },
       { path: 'biblioteca', component: sectionPage, props: { section: 'biblioteca' } },
       { path: 'missoes', component: sectionPage, props: { section: 'missoes' } },
+      { path: 'missoes/nova', component: () => import('../pages/missoes/NovaMissao.vue') },
+      {
+        path: 'missoes/:source/:id',
+        component: () => import('../pages/missoes/DetalheMissao.vue'),
+      },
       { path: 'votacoes', component: sectionPage, props: { section: 'votacoes' } },
       { path: 'votacoes/nova', component: () => import('../pages/votacoes/NovaVotacao.vue') },
       {

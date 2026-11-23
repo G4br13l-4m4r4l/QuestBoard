@@ -159,6 +159,9 @@ export const menuPages = {
           {
             title: 'O segredo da torre',
             meta: 'Missão principal · 2 de 4 objetivos',
+            id: 'segredo-torre',
+            type: 'principal',
+            status: 'andamento',
             description: 'Investigar a origem das luzes na torre ao norte.',
             icon: 'flag',
             tag: 'Principal',
@@ -166,6 +169,9 @@ export const menuPages = {
           },
           {
             title: 'A carta desaparecida',
+            id: 'carta-desaparecida',
+            type: 'secundaria',
+            status: 'andamento',
             meta: 'Missão secundária · 1 de 3 objetivos',
             description: 'Encontrar a mensagem perdida antes da próxima lua.',
             icon: 'outlined_flag',
@@ -180,6 +186,9 @@ export const menuPages = {
         items: [
           {
             title: 'Os portões de Valdora',
+            id: 'portoes-valdora',
+            type: 'principal',
+            status: 'concluida',
             meta: 'Concluída na sessão 11',
             description: 'O grupo conquistou a confiança da guarda local.',
             icon: 'task_alt',
