@@ -10,27 +10,29 @@
         </div>
         <q-space />
         <q-btn
-          v-if="section === 'votacoes' || section === 'missoes'"
+          v-if="addAction"
           round
           unelevated
           color="secondary"
           icon="add"
-          :aria-label="section === 'missoes' ? 'Adicionar missão' : 'Adicionar votação'"
-          :to="section === 'missoes' ? '/missoes/nova' : '/votacoes/nova'"
+          :aria-label="addAction.label"
+          :to="addAction.to"
         >
-          <q-tooltip>{{
-            section === 'missoes' ? 'Adicionar missão' : 'Adicionar votação'
-          }}</q-tooltip>
+          <q-tooltip>{{ addAction.label }}</q-tooltip>
         </q-btn>
       </div>
 
       <div class="mock-banner">
-        <q-icon name="info_outline" size="18px" /> Dados de exemplo para visualizar a estrutura
-        desta seção.
+        <q-icon name="info_outline" size="18px" />
+        {{
+          section === 'sessoes'
+            ? 'Esta agenda inclui exemplos. As sessões criadas são salvas neste navegador.'
+            : 'Dados de exemplo para visualizar a estrutura desta seção.'
+        }}
       </div>
 
       <div v-if="section !== 'missoes'" class="stats-grid">
-        <q-card v-for="stat in page.stats" :key="stat.label" flat bordered class="stat-card">
+        <q-card v-for="stat in stats" :key="stat.label" flat bordered class="stat-card">
           <q-card-section class="row items-center no-wrap">
             <q-icon :name="stat.icon" size="28px" color="secondary" class="q-mr-md" />
             <div>
@@ -119,7 +121,7 @@
         </div>
       </section>
       <section
-        v-for="group in section === 'missoes' ? [] : page.groups"
+        v-for="group in section === 'missoes' ? [] : groups"
         :key="group.title"
         class="content-section"
       >
@@ -130,7 +132,7 @@
         <div class="items-grid">
           <component
             v-for="item in group.items"
-            :key="item.title"
+            :key="item.id || item.title"
             :is="section === 'votacoes' && item.id ? RouterLink : 'div'"
             :to="section === 'votacoes' && item.id ? `/votacoes/exemplo/${item.id}` : undefined"
             :class="{ 'poll-link': section === 'votacoes' && item.id }"
@@ -141,7 +143,7 @@
                   <div class="item-icon"><q-icon :name="item.icon" size="24px" /></div>
                   <div class="col">
                     <div class="row items-center justify-between q-col-gutter-sm">
-                      <h3 class="col-auto">{{ item.title }}</h3>
+                      <h3>{{ item.title }}</h3>
                       <q-badge :color="item.color" :label="item.tag" class="q-px-sm q-py-xs" />
                     </div>
                     <div class="item-meta">{{ item.meta }}</div>
@@ -162,11 +164,33 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { menuPages } from '@/data/menuPages.js'
 import { loadMissions } from '@/data/missions.js'
+import { loadSessions } from '@/data/sessions.js'
 
 const props = defineProps({ section: { type: String, required: true } })
 const page = computed(() => menuPages[props.section])
+const addActions = {
+  sessoes: { label: 'Adicionar sessão', to: '/sessoes/nova' },
+  missoes: { label: 'Adicionar missão', to: '/missoes/nova' },
+  votacoes: { label: 'Adicionar votação', to: '/votacoes/nova' },
+}
+const addAction = computed(() => addActions[props.section])
 const localPolls = ref([])
+const localSessions = ref([])
 const missions = ref([])
+const groups = computed(() => {
+  if (props.section !== 'sessoes') return page.value.groups
+
+  return page.value.groups.map((group) =>
+    group.id === 'upcoming' ? { ...group, items: [...localSessions.value, ...group.items] } : group,
+  )
+})
+const stats = computed(() =>
+  page.value.stats.map((stat) =>
+    stat.id === 'upcoming'
+      ? { ...stat, value: groups.value.find((group) => group.id === stat.id).items.length }
+      : stat,
+  ),
+)
 const missionGroups = computed(() => [
   {
     title: 'Missões em andamento',
@@ -185,6 +209,7 @@ watch(
   () => props.section,
   (section) => {
     if (section === 'missoes') missions.value = loadMissions()
+    if (section === 'sessoes') localSessions.value = loadSessions()
   },
   { immediate: true },
 )
@@ -308,6 +333,11 @@ h3 {
 .item-description {
   color: #d9cbe2;
   margin: 0;
+  white-space: pre-line;
+}
+.item-card h3,
+.item-description {
+  overflow-wrap: anywhere;
 }
 .poll-options {
   margin: 0;

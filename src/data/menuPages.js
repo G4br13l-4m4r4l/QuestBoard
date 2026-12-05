@@ -6,12 +6,13 @@ export const menuPages = {
     icon: 'event',
     description: 'Organize os encontros, acompanhe presenças e revisite o que aconteceu na mesa.',
     stats: [
-      { label: 'Próximas sessões', value: '2', icon: 'event_available' },
+      { id: 'upcoming', label: 'Próximas sessões', value: '2', icon: 'event_available' },
       { label: 'Sessões realizadas', value: '12', icon: 'history' },
       { label: 'Participantes', value: '5', icon: 'groups' },
     ],
     groups: [
       {
+        id: 'upcoming',
         title: 'Próximas sessões',
         subtitle: 'Encontros planejados pelo grupo',
         items: [

@@ -7,6 +7,7 @@ const routes = [
     component: () => import('../pages/index.vue'),
     children: [
       { path: 'sessoes', component: sectionPage, props: { section: 'sessoes' } },
+      { path: 'sessoes/nova', component: () => import('../pages/sessoes/NovaSessao.vue') },
       { path: 'campanhas', component: sectionPage, props: { section: 'campanhas' } },
       { path: 'biblioteca', component: sectionPage, props: { section: 'biblioteca' } },
       { path: 'missoes', component: sectionPage, props: { section: 'missoes' } },
