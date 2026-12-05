@@ -18,7 +18,7 @@
         </div>
 
         <div class="drawer-profile">
-          <q-avatar size="46px"><img alt="Foto do perfil" :src="avatarUrl" /></q-avatar>
+          <q-avatar><img alt="Foto do perfil" :src="avatarUrl" /></q-avatar>
           <div class="profile-copy">
             <div class="profile-name">
               <strong>{{ displayName }}</strong>
@@ -29,12 +29,12 @@
         </div>
 
         <p class="drawer-label">EXPLORAR</p>
-        <q-scroll-area class="drawer-scroll">
+        <nav aria-label="Explorar">
           <q-list class="nav-list">
             <EssentialLink label="Visão geral" caption="Sua jornada" icon="dashboard" link="/" />
             <EssentialLink v-for="link in linksList" :key="link.label" v-bind="link" />
           </q-list>
-        </q-scroll-area>
+        </nav>
 
         <div class="drawer-bottom">
           <q-btn flat no-caps icon="logout" label="Sair da aventura" @click="logoutUser" />
@@ -123,12 +123,12 @@ function logoutUser() {
 }
 .drawer-profile :deep(.q-avatar) {
   border: 1px solid rgba(219, 184, 111, 0.5);
+  font-size: var(--drawer-avatar-size);
 }
 .drawer-content {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  min-height: 0;
+  min-height: 100%;
 }
 .drawer-top {
   padding: 30px 24px 24px;
@@ -147,6 +147,7 @@ function logoutUser() {
   font-size: 12px;
 }
 .drawer-profile {
+  --drawer-avatar-size: 46px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -194,14 +195,11 @@ function logoutUser() {
   font-weight: 700;
   letter-spacing: 0.22em;
 }
-.drawer-scroll {
-  flex: 1;
-  min-height: 0;
-}
 .nav-list {
   padding: 0 12px 18px;
 }
 .drawer-bottom {
+  margin-top: auto;
   padding: 14px 20px;
   border-top: 1px solid rgba(219, 184, 111, 0.13);
 }
@@ -209,6 +207,81 @@ function logoutUser() {
   width: 100%;
   justify-content: flex-start;
   color: #cbbbd5;
+}
+@media (max-height: 820px) {
+  .drawer-top {
+    padding-block: 14px;
+  }
+  .drawer-top p {
+    margin-top: 3px;
+  }
+  .drawer-profile {
+    --drawer-avatar-size: 36px;
+    margin-block: 10px 12px;
+    padding: 6px 10px;
+  }
+  .drawer-label {
+    margin-bottom: 6px;
+  }
+  .nav-list {
+    padding-bottom: 8px;
+  }
+  .nav-list :deep(.nav-link) {
+    min-height: 48px;
+    margin-block: 2px;
+    padding-block: 4px;
+  }
+  .drawer-bottom {
+    padding-block: 5px;
+  }
+}
+@media (max-height: 640px) {
+  .drawer-top p,
+  .nav-list :deep(.q-item__label--caption) {
+    display: none;
+  }
+  .nav-list :deep(.nav-link) {
+    min-height: 44px;
+    margin-block: 0;
+  }
+}
+@media (max-height: 560px) {
+  .nav-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .nav-list :deep(.nav-link) {
+    padding-inline: 6px;
+  }
+  .nav-list :deep(.q-item__section--avatar) {
+    min-width: 24px;
+    padding-right: 4px;
+  }
+  .nav-list :deep(.q-icon) {
+    font-size: 18px;
+  }
+}
+@media (max-height: 400px) {
+  .drawer-top {
+    padding-block: 6px;
+  }
+  .drawer-label {
+    display: none;
+  }
+  .drawer-profile {
+    margin-block: 4px;
+  }
+}
+@media (max-height: 350px) {
+  .drawer-profile {
+    display: none;
+  }
+}
+@media (max-height: 290px) {
+  .drawer-top {
+    display: none;
+  }
 }
 @media (max-width: 700px) {
   .app-toolbar {
