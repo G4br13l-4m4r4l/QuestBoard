@@ -126,7 +126,20 @@
         class="content-section"
       >
         <div class="section-heading">
-          <h2>{{ group.title }}</h2>
+          <div class="section-title-row">
+            <h2>{{ group.title }}</h2>
+            <q-btn
+              v-if="campaignGroupAction(group.title)"
+              round
+              dense
+              unelevated
+              color="secondary"
+              :icon="campaignGroupAction(group.title).icon"
+              :aria-label="campaignGroupAction(group.title).label"
+            >
+              <q-tooltip>{{ campaignGroupAction(group.title).label }}</q-tooltip>
+            </q-btn>
+          </div>
           <p>{{ group.subtitle }}</p>
         </div>
         <div class="items-grid">
@@ -174,6 +187,12 @@ const addActions = {
   votacoes: { label: 'Adicionar votação', to: '/votacoes/nova' },
 }
 const addAction = computed(() => addActions[props.section])
+const campaignGroupActions = {
+  Campanhas: { label: 'Adicionar campanha', icon: 'add' },
+  Personagens: { label: 'Adicionar personagem', icon: 'person_add' },
+}
+const campaignGroupAction = (groupTitle) =>
+  props.section === 'campanhas' ? campaignGroupActions[groupTitle] : undefined
 const localPolls = ref([])
 const localSessions = ref([])
 const missions = ref([])
@@ -238,6 +257,11 @@ onMounted(() => {
   align-items: flex-start;
   gap: 18px;
   margin-bottom: 24px;
+}
+.section-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .heading-icon,
 .item-icon {
