@@ -27,7 +27,9 @@
         {{
           section === 'sessoes'
             ? 'Esta agenda inclui exemplos. As sessões criadas são salvas neste navegador.'
-            : 'Dados de exemplo para visualizar a estrutura desta seção.'
+            : section === 'campanhas'
+              ? 'Esta página inclui exemplos. Suas fichas de Terravoid ficam salvas neste navegador.'
+              : 'Dados de exemplo para visualizar a estrutura desta seção.'
         }}
       </div>
 
@@ -136,6 +138,7 @@
               color="secondary"
               :icon="campaignGroupAction(group.title).icon"
               :aria-label="campaignGroupAction(group.title).label"
+              :to="campaignGroupAction(group.title).to"
             >
               <q-tooltip>{{ campaignGroupAction(group.title).label }}</q-tooltip>
             </q-btn>
@@ -146,14 +149,15 @@
           <component
             v-for="item in group.items"
             :key="item.id || item.title"
-            :is="section === 'votacoes' && item.id ? RouterLink : 'div'"
-            :to="section === 'votacoes' && item.id ? `/votacoes/exemplo/${item.id}` : undefined"
-            :class="{ 'poll-link': section === 'votacoes' && item.id }"
+            :is="itemLink(item) ? RouterLink : 'div'"
+            :to="itemLink(item)"
+            :class="{ 'poll-link': itemLink(item) }"
           >
             <q-card flat bordered class="item-card">
               <q-card-section>
                 <div class="row items-start no-wrap">
-                  <div class="item-icon"><q-icon :name="item.icon" size="24px" /></div>
+                  <img v-if="item.image" class="item-icon portrait" :src="item.image" alt="" />
+                  <div v-else class="item-icon"><q-icon :name="item.icon" size="24px" /></div>
                   <div class="col">
                     <div class="row items-center justify-between q-col-gutter-sm">
                       <h3>{{ item.title }}</h3>
@@ -178,6 +182,7 @@ import { RouterLink } from 'vue-router'
 import { menuPages } from '@/data/menuPages.js'
 import { loadMissions } from '@/data/missions.js'
 import { loadSessions } from '@/data/sessions.js'
+import { loadCharacters, combatStats } from '@/data/characters.js'
 
 const props = defineProps({ section: { type: String, required: true } })
 const page = computed(() => menuPages[props.section])
@@ -189,27 +194,67 @@ const addActions = {
 const addAction = computed(() => addActions[props.section])
 const campaignGroupActions = {
   Campanhas: { label: 'Adicionar campanha', icon: 'add' },
-  Personagens: { label: 'Adicionar personagem', icon: 'person_add' },
+  Personagens: {
+    label: 'Adicionar personagem',
+    icon: 'person_add',
+    to: '/campanhas/personagens/novo',
+  },
 }
 const campaignGroupAction = (groupTitle) =>
   props.section === 'campanhas' ? campaignGroupActions[groupTitle] : undefined
 const localPolls = ref([])
 const localSessions = ref([])
 const missions = ref([])
+const characters = ref([])
+function itemLink(item) {
+  return props.section === 'votacoes' && item.id ? `/votacoes/exemplo/${item.id}` : item.to
+}
+function characterCard(sheet) {
+  const stats = combatStats(sheet)
+  return {
+    id: sheet.id,
+    title: sheet.name,
+    meta: `${sheet.customSpecies || sheet.species} · ${sheet.role} · Nível I`,
+    description: `${sheet.campaign} · ${stats['Vida máxima']} PV · ${stats['Mana máxima']} de mana`,
+    tag: 'Abrir ficha',
+    icon: 'person',
+    image: sheet.image,
+    color: 'secondary',
+    to: `/campanhas/personagens/${encodeURIComponent(sheet.id)}`,
+  }
+}
 const groups = computed(() => {
+  if (props.section === 'campanhas') {
+    return page.value.groups.map((group) =>
+      group.title === 'Personagens'
+        ? { ...group, items: [...characters.value.map(characterCard), ...group.items] }
+        : group,
+    )
+  }
   if (props.section !== 'sessoes') return page.value.groups
 
   return page.value.groups.map((group) =>
     group.id === 'upcoming' ? { ...group, items: [...localSessions.value, ...group.items] } : group,
   )
 })
-const stats = computed(() =>
-  page.value.stats.map((stat) =>
+const stats = computed(() => {
+  if (props.section === 'campanhas') {
+    const base = page.value.stats
+    const count = Number(base[1].value)
+    const total = count + characters.value.length
+    const average = (count * Number(base[2].value) + characters.value.length) / total
+    return [
+      base[0],
+      { ...base[1], value: total },
+      { ...base[2], value: average.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) },
+    ]
+  }
+  return page.value.stats.map((stat) =>
     stat.id === 'upcoming'
       ? { ...stat, value: groups.value.find((group) => group.id === stat.id).items.length }
       : stat,
-  ),
-)
+  )
+})
 const missionGroups = computed(() => [
   {
     title: 'Missões em andamento',
@@ -229,6 +274,7 @@ watch(
   (section) => {
     if (section === 'missoes') missions.value = loadMissions()
     if (section === 'sessoes') localSessions.value = loadSessions()
+    if (section === 'campanhas') characters.value = loadCharacters()
   },
   { immediate: true },
 )
@@ -275,6 +321,9 @@ onMounted(() => {
 .heading-icon {
   width: 54px;
   height: 54px;
+}
+.portrait {
+  object-fit: cover;
 }
 .item-icon {
   width: 44px;
@@ -360,6 +409,7 @@ h3 {
   white-space: pre-line;
 }
 .item-card h3,
+.item-meta,
 .item-description {
   overflow-wrap: anywhere;
 }

@@ -9,6 +9,15 @@ const routes = [
       { path: 'sessoes', component: sectionPage, props: { section: 'sessoes' } },
       { path: 'sessoes/nova', component: () => import('../pages/sessoes/NovaSessao.vue') },
       { path: 'campanhas', component: sectionPage, props: { section: 'campanhas' } },
+      {
+        path: 'campanhas/personagens/novo',
+        component: () => import('../pages/campanhas/FichaPersonagem.vue'),
+      },
+      {
+        path: 'campanhas/personagens/:id',
+        component: () => import('../pages/campanhas/FichaPersonagem.vue'),
+        props: true,
+      },
       { path: 'biblioteca', component: sectionPage, props: { section: 'biblioteca' } },
       { path: 'missoes', component: sectionPage, props: { section: 'missoes' } },
       { path: 'missoes/nova', component: () => import('../pages/missoes/NovaMissao.vue') },
