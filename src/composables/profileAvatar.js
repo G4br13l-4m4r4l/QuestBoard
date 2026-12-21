@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 
-export const defaultAvatarUrl = 'https://cdn.quasar.dev/img/boy-avatar.png'
+import defaultAvatarUrl from '@/assets/adventurer.svg'
+export { defaultAvatarUrl }
 
 function storageKey() {
   return `questboard:avatar:${localStorage.getItem('email') || 'guest'}`

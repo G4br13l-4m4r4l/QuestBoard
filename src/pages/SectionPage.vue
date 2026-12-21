@@ -2,7 +2,7 @@
   <q-page class="section-page quest-page">
     <div class="page-content quest-content">
       <div class="page-heading">
-        <div class="heading-icon"><q-icon :name="page.icon" size="30px" /></div>
+        <div class="heading-icon crest"><q-icon :name="page.icon" size="30px" /></div>
         <div>
           <div class="eyebrow">{{ page.eyebrow }}</div>
           <h1>{{ page.title }}</h1>
@@ -13,7 +13,7 @@
           v-if="addAction"
           round
           unelevated
-          color="secondary"
+          color="quest-gold"
           icon="add"
           :aria-label="addAction.label"
           :to="addAction.to"
@@ -36,7 +36,7 @@
       <div v-if="section !== 'missoes'" class="stats-grid">
         <q-card v-for="stat in stats" :key="stat.label" flat bordered class="stat-card">
           <q-card-section class="row items-center no-wrap">
-            <q-icon :name="stat.icon" size="28px" color="secondary" class="q-mr-md" />
+            <q-icon :name="stat.icon" class="crest stat-icon" />
             <div>
               <div class="stat-value">{{ stat.value }}</div>
               <div class="text-grey-7">{{ stat.label }}</div>
@@ -59,7 +59,7 @@
             <q-card flat bordered class="item-card">
               <q-card-section>
                 <div class="row items-start no-wrap">
-                  <div class="item-icon"><q-icon name="how_to_vote" size="24px" /></div>
+                  <div class="item-icon crest"><q-icon name="how_to_vote" size="24px" /></div>
                   <div class="col">
                     <h3>{{ poll.title }}</h3>
                     <div v-if="poll.endDate" class="item-meta">
@@ -101,7 +101,7 @@
             <q-card flat bordered class="item-card"
               ><q-card-section>
                 <div class="row items-start no-wrap">
-                  <div class="item-icon"><q-icon name="flag" size="24px" /></div>
+                  <div class="item-icon crest"><q-icon name="flag" size="24px" /></div>
                   <div class="col">
                     <div class="row items-center justify-between q-col-gutter-sm">
                       <h3 class="col-auto">{{ mission.title }}</h3>
@@ -135,7 +135,7 @@
               round
               dense
               unelevated
-              color="secondary"
+              color="quest-gold"
               :icon="campaignGroupAction(group.title).icon"
               :aria-label="campaignGroupAction(group.title).label"
               :to="campaignGroupAction(group.title).to"
@@ -157,7 +157,7 @@
               <q-card-section>
                 <div class="row items-start no-wrap">
                   <img v-if="item.image" class="item-icon portrait" :src="item.image" alt="" />
-                  <div v-else class="item-icon"><q-icon :name="item.icon" size="24px" /></div>
+                  <div v-else class="item-icon crest"><q-icon :name="item.icon" size="24px" /></div>
                   <div class="col">
                     <div class="row items-center justify-between q-col-gutter-sm">
                       <h3>{{ item.title }}</h3>
@@ -298,29 +298,15 @@ onMounted(() => {
   margin: 0 auto;
   padding: 36px 32px 64px;
 }
-.page-heading {
-  display: flex;
-  align-items: flex-start;
-  gap: 18px;
-  margin-bottom: 24px;
-}
 .section-title-row {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.heading-icon,
 .item-icon {
   display: grid;
   place-items: center;
   flex: none;
-  color: #dbb86f;
-  background: #382249;
-  border-radius: 14px;
-}
-.heading-icon {
-  width: 54px;
-  height: 54px;
 }
 .portrait {
   object-fit: cover;
@@ -330,20 +316,6 @@ onMounted(() => {
   height: 44px;
   margin-right: 14px;
 }
-.eyebrow {
-  color: #dbb86f;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-h1 {
-  font-size: clamp(28px, 4vw, 38px);
-  line-height: 1.2;
-  font-weight: 700;
-  margin: 4px 0 8px;
-}
-.page-heading p,
 .section-heading p {
   color: #d9cbe2;
   margin: 0;
@@ -362,18 +334,6 @@ h1 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-}
-.stat-card,
-.item-card {
-  border-color: #4a365a;
-  border-radius: 14px;
-  background: #271637;
-}
-.stat-value {
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1.2;
-  color: #f8f4fb;
 }
 .content-section {
   margin-top: 34px;
@@ -440,9 +400,6 @@ h3 {
   .stats-grid,
   .items-grid {
     grid-template-columns: 1fr;
-  }
-  .page-heading {
-    gap: 12px;
   }
 }
 </style>

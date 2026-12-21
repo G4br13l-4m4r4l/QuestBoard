@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" aria-hidden="true">
+  <path
+    fill="#241639"
+    stroke="#b88dea"
+    stroke-width="1.5"
+    d="M1 120L9 98 29 86 23 76 33 43Q39 20 60 13Q81 20 87 43L97 76 91 86 111 98 119 120"
+  />
+  <path
+    fill="#67458b"
+    d="M24 76L35 42Q41 23 60 14L48 36 58 31 34 67 49 83ZM96 76L85 42 73 27 84 58 64 36 88 75 71 83Z"
+  />
+  <path fill="#100b22" stroke="#c69a63" d="M31 72Q42 47 60 34Q78 47 89 72L60 95Z" />
+  <path fill="#ffeaae" d="M42 60L56 64Q47 69 42 60M78 60L64 64Q73 69 78 60" />
+  <path fill="#493265" d="M11 97L29 85 60 98 91 85 109 97 83 92 60 114 37 92Z" />
+  <path fill="none" stroke="#d6ae70" d="M9 99L29 85 60 99 91 85 111 99" />
+  <path fill="#ffdf90" d="M60 89L66 99 60 109 54 99Z" />
+</svg>

@@ -2,7 +2,7 @@
   <q-page class="config-page quest-page">
     <div class="page-content quest-content">
       <div class="page-heading">
-        <div class="heading-icon"><q-icon name="settings" size="30px" /></div>
+        <div class="heading-icon crest"><q-icon name="settings" size="30px" /></div>
         <div>
           <div class="eyebrow">Sua conta</div>
           <h1>Configurações</h1>
@@ -13,13 +13,13 @@
       <div class="config-grid">
         <q-card flat bordered class="config-card">
           <q-card-section>
-            <h2>Perfil</h2>
+            <h2><q-icon class="crest" name="mdi-account-outline" />Perfil</h2>
             <p class="text-grey-7">Dados exibidos no seu espaço de aventura.</p>
             <div class="row items-center q-mb-lg">
               <q-avatar size="64px">
                 <img :src="avatarUrl" alt="Foto do perfil" />
               </q-avatar>
-              <div class="q-ml-md">
+              <div class="col q-ml-md profile-details">
                 <div class="row items-center q-gutter-sm">
                   <span class="text-weight-bold">{{ name || 'Aventureiro' }}</span>
                   <q-badge class="dm-badge" label="DM" />
@@ -38,7 +38,7 @@
             <q-btn
               outline
               no-caps
-              color="secondary"
+              text-color="quest-gold"
               icon="photo_camera"
               label="Alterar foto"
               class="q-mb-lg"
@@ -54,20 +54,30 @@
             <q-form @submit.prevent="saveProfile">
               <q-input
                 v-model="name"
+                dark
                 outlined
                 label="Nome de exibição"
                 class="q-mb-md"
                 maxlength="60"
-              />
+                ><template #prepend><q-icon name="mdi-account-outline" /></template
+              ></q-input>
               <q-input
                 :model-value="email"
+                dark
                 outlined
                 label="E-mail"
                 readonly
                 hint="E-mail usado no login atual"
                 class="q-mb-lg"
+                ><template #prepend><q-icon name="mdi-email-outline" /></template
+              ></q-input>
+              <q-btn
+                type="submit"
+                color="quest-gold"
+                icon="check_circle_outline"
+                no-caps
+                label="Salvar perfil"
               />
-              <q-btn type="submit" color="secondary" no-caps label="Salvar perfil" />
             </q-form>
           </q-card-section>
         </q-card>
@@ -75,20 +85,20 @@
         <div class="config-side">
           <q-card flat bordered class="config-card q-mb-md">
             <q-card-section>
-              <h2>Acesso à conta</h2>
+              <h2><q-icon class="crest" name="mdi-shield-key-outline" />Acesso à conta</h2>
               <p class="text-grey-7">Gerencie os dados usados para acessar sua conta.</p>
               <div class="row q-gutter-sm">
                 <q-btn
                   outline
                   no-caps
-                  color="secondary"
+                  text-color="quest-gold"
                   label="Alterar e-mail"
                   @click="openEmailDialog"
                 />
                 <q-btn
                   outline
                   no-caps
-                  color="secondary"
+                  text-color="quest-gold"
                   label="Alterar senha"
                   @click="openPasswordDialog"
                 />
@@ -97,7 +107,7 @@
           </q-card>
           <q-card flat bordered class="config-card preferences-card">
             <q-card-section>
-              <h2>Preferências</h2>
+              <h2><q-icon class="crest" name="mdi-tune" />Preferências</h2>
               <p class="text-grey-7">Configurações planejadas para próximas versões.</p>
               <div class="preference-row">
                 <q-icon name="notifications" color="secondary" size="22px" /><span
@@ -114,7 +124,7 @@
         </div>
         <q-card flat bordered class="config-card about-card">
           <q-card-section>
-            <h2>Sobre o QuestBoard</h2>
+            <h2><q-icon class="crest" name="mdi-information-outline" />Sobre o QuestBoard</h2>
             <p class="text-grey-7 q-mb-none">
               Espaço para reunir campanhas, sessões e decisões do seu grupo. Versão 0.0.1.
             </p>
@@ -123,10 +133,10 @@
       </div>
     </div>
     <q-dialog v-model="emailDialog">
-      <q-card class="account-dialog">
+      <q-card class="account-dialog quest-dialog">
         <q-form @submit.prevent="openConfirmation('email')">
           <q-card-section>
-            <h2>Alterar e-mail</h2>
+            <h2><q-icon class="crest" name="mdi-email-outline" />Alterar e-mail</h2>
             <p class="dialog-description">
               Confirme o novo e-mail para atualizá-lo neste navegador.
             </p>
@@ -138,7 +148,8 @@
               label="Novo e-mail"
               autocomplete="email"
               :rules="[validateEmail]"
-            />
+              ><template #prepend><q-icon name="mdi-email-outline" /></template
+            ></q-input>
             <q-input
               v-model.trim="confirmationEmail"
               dark
@@ -148,20 +159,21 @@
               autocomplete="off"
               reactive-rules
               :rules="[(value) => validateEmailConfirmation(value, newEmail)]"
-            />
+              ><template #prepend><q-icon name="mdi-email-outline" /></template
+            ></q-input>
           </q-card-section>
           <q-card-actions align="right">
             <q-btn v-close-popup flat no-caps label="Cancelar" />
-            <q-btn type="submit" color="secondary" no-caps label="Confirmar alteração" />
+            <q-btn type="submit" color="quest-gold" no-caps label="Confirmar alteração" />
           </q-card-actions>
         </q-form>
       </q-card>
     </q-dialog>
     <q-dialog v-model="passwordDialog">
-      <q-card class="account-dialog">
+      <q-card class="account-dialog quest-dialog">
         <q-form @submit.prevent="openConfirmation('password')">
           <q-card-section>
-            <h2>Alterar senha</h2>
+            <h2><q-icon class="crest" name="mdi-lock-outline" />Alterar senha</h2>
             <p class="dialog-description">
               A alteração de senha estará disponível quando a autenticação da conta for
               implementada.
@@ -174,7 +186,8 @@
               label="Senha atual"
               autocomplete="current-password"
               :rules="[(value) => !!value || 'Informe sua senha atual.']"
-            />
+              ><template #prepend><q-icon name="mdi-lock-outline" /></template
+            ></q-input>
             <q-input
               v-model="newPassword"
               dark
@@ -183,7 +196,8 @@
               label="Nova senha"
               autocomplete="new-password"
               :rules="[(value) => !!value || 'Informe a nova senha.']"
-            />
+              ><template #prepend><q-icon name="mdi-lock-outline" /></template
+            ></q-input>
             <q-input
               v-model="confirmationPassword"
               dark
@@ -196,20 +210,21 @@
                 (value) => !!value || 'Confirme a nova senha.',
                 (value) => value === newPassword || 'As senhas não coincidem.',
               ]"
-            />
+              ><template #prepend><q-icon name="mdi-lock-outline" /></template
+            ></q-input>
             <p v-if="passwordFeedback" role="status" class="dialog-description q-mb-none">
               {{ passwordFeedback }}
             </p>
           </q-card-section>
           <q-card-actions align="right">
             <q-btn v-close-popup flat no-caps label="Cancelar" />
-            <q-btn type="submit" color="secondary" no-caps label="Confirmar alteração" />
+            <q-btn type="submit" color="quest-gold" no-caps label="Confirmar alteração" />
           </q-card-actions>
         </q-form>
       </q-card>
     </q-dialog>
     <q-dialog v-model="confirmationDialog">
-      <q-card class="account-dialog">
+      <q-card class="account-dialog quest-dialog">
         <q-card-section>
           <h2>
             {{
@@ -228,7 +243,7 @@
         </q-card-section>
         <q-card-actions align="right">
           <q-btn v-close-popup flat no-caps label="Voltar" />
-          <q-btn color="secondary" no-caps label="Confirmar" @click="confirmAction" />
+          <q-btn color="quest-gold" no-caps label="Confirmar" @click="confirmAction" />
         </q-card-actions>
       </q-card>
     </q-dialog>
@@ -391,39 +406,6 @@ function saveProfile() {
   margin: 0 auto;
   padding: 36px 32px 64px;
 }
-.page-heading {
-  display: flex;
-  align-items: flex-start;
-  gap: 18px;
-  margin-bottom: 28px;
-}
-.heading-icon {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  flex: none;
-  color: #dbb86f;
-  background: #382249;
-  border-radius: 14px;
-}
-.eyebrow {
-  color: #dbb86f;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-h1 {
-  font-size: clamp(28px, 4vw, 38px);
-  line-height: 1.2;
-  font-weight: 700;
-  margin: 4px 0 8px;
-}
-.page-heading p {
-  color: #d9cbe2;
-  margin: 0;
-}
 .config-grid {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
@@ -487,10 +469,6 @@ h2 {
 }
 .account-dialog h2 {
   color: #dbb86f;
-}
-.account-dialog :deep(.q-field__control) {
-  background: #30203f;
-  border-radius: 8px;
 }
 @media (max-width: 700px) {
   .page-content {

@@ -2,7 +2,7 @@
   <q-page class="quest-page">
     <div class="page-content quest-content">
       <div class="page-heading">
-        <div class="heading-icon"><q-icon name="how_to_vote" size="30px" /></div>
+        <div class="heading-icon crest"><q-icon name="how_to_vote" size="30px" /></div>
         <div>
           <div class="eyebrow">Decisões do grupo</div>
           <h1>{{ poll ? poll.title : 'Votação não encontrada' }}</h1>
@@ -19,7 +19,7 @@
         <q-card flat bordered class="poll-card">
           <q-form @submit.prevent="submitVote">
             <q-card-section>
-              <h2>Sobre esta votação</h2>
+              <h2><q-icon class="crest" name="mdi-vote-outline" />Sobre esta votação</h2>
               <p class="description">
                 {{ poll.description || 'Nenhuma descrição foi informada.' }}
               </p>
@@ -27,7 +27,7 @@
                 Data de encerramento: {{ poll.endDate.split('-').reverse().join('/') }}
               </p>
               <p v-else-if="poll.meta" class="date">{{ poll.meta }}</p>
-              <h2>Sua resposta</h2>
+              <h2><q-icon class="crest" name="mdi-feather" />Sua resposta</h2>
               <p class="description">
                 {{ isFree ? 'Escreva sua resposta abaixo.' : 'Selecione uma opção para votar.' }}
               </p>
@@ -40,7 +40,8 @@
                 label="Sua resposta"
                 maxlength="500"
                 :rules="[(value) => !!value || 'Informe sua resposta.']"
-              />
+                ><template #prepend><q-icon name="mdi-feather" /></template
+              ></q-input>
               <div v-else class="options" role="radiogroup" aria-label="Opções da votação">
                 <q-radio
                   v-for="(option, index) in poll.options"
@@ -58,7 +59,14 @@
             </q-card-section>
             <q-card-actions align="right" class="actions">
               <q-btn flat no-caps label="Cancelar" to="/votacoes" />
-              <q-btn type="submit" unelevated no-caps color="secondary" label="Enviar resposta" />
+              <q-btn
+                type="submit"
+                unelevated
+                no-caps
+                color="quest-gold"
+                icon="check_circle_outline"
+                label="Enviar resposta"
+              />
             </q-card-actions>
           </q-form>
         </q-card>
@@ -101,30 +109,6 @@ function submitVote() {
 </script>
 
 <style scoped lang="scss">
-.page-heading {
-  display: flex;
-  gap: 18px;
-}
-.heading-icon {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  flex: none;
-}
-.eyebrow {
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-h1 {
-  font-size: clamp(28px, 4vw, 38px);
-  line-height: 1.2;
-  margin: 4px 0 8px;
-}
-.page-heading p {
-  margin: 0;
-}
 .poll-card {
   min-width: 0;
   color: #f8f4fb;
@@ -188,10 +172,6 @@ h2 {
   padding: 8px;
   background: #30203f;
   border: 1px solid #59446b;
-  border-radius: 9px;
-}
-.poll-card :deep(.q-field__control) {
-  background: #30203f;
   border-radius: 9px;
 }
 .actions {

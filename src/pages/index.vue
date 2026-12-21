@@ -6,7 +6,7 @@
         <q-toolbar-title>
           <router-link to="/" class="toolbar-brand"><span>✦</span> QUESTBOARD</router-link>
         </q-toolbar-title>
-        <div>v0.0.7</div>
+        <div>v0.0.8</div>
       </q-toolbar>
     </q-header>
 
@@ -122,7 +122,11 @@ function logoutUser() {
   letter-spacing: 0.06em;
 }
 .drawer-profile :deep(.q-avatar) {
-  border: 1px solid rgba(219, 184, 111, 0.5);
+  background: linear-gradient(#342248, #8965ae);
+  border: 1px solid #e8c585;
+  box-shadow:
+    0 0 0 2px #211433,
+    0 0 0 3px #aa825b;
   font-size: var(--drawer-avatar-size);
 }
 .drawer-content {

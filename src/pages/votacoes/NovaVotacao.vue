@@ -2,7 +2,7 @@
   <q-page class="quest-page">
     <div class="page-content quest-content">
       <div class="page-heading">
-        <div class="heading-icon"><q-icon name="how_to_vote" size="30px" /></div>
+        <div class="heading-icon crest"><q-icon name="how_to_vote" size="30px" /></div>
         <div>
           <div class="eyebrow">Decisões do grupo</div>
           <h1>Nova votação</h1>
@@ -13,7 +13,7 @@
       <q-card flat bordered class="form-card">
         <q-form @submit.prevent="createPoll">
           <q-card-section>
-            <h2>Detalhes da votação</h2>
+            <h2><q-icon class="crest" name="mdi-vote-outline" />Detalhes da votação</h2>
             <p class="form-description">Defina a pergunta e as opções disponíveis para o grupo.</p>
             <q-input
               v-model.trim="title"
@@ -22,7 +22,8 @@
               label="Título da votação"
               maxlength="100"
               :rules="[(value) => !!value || 'Informe o título da votação.']"
-            />
+              ><template #prepend><q-icon name="mdi-feather" /></template
+            ></q-input>
             <q-input
               v-model.trim="description"
               dark
@@ -31,7 +32,8 @@
               label="Descrição (opcional)"
               maxlength="500"
               class="q-mb-lg"
-            />
+              ><template #prepend><q-icon name="mdi-text-box-outline" /></template
+            ></q-input>
             <q-input
               v-model="endDate"
               dark
@@ -40,10 +42,11 @@
               label="Data de encerramento (opcional)"
               stack-label
               class="q-mb-lg"
-            />
+              ><template #prepend><q-icon name="mdi-calendar-outline" /></template
+            ></q-input>
             <div class="options-heading">
               <div>
-                <h2>Opções de resposta</h2>
+                <h2><q-icon class="crest" name="mdi-format-list-checks" />Opções de resposta</h2>
                 <p class="form-description">
                   {{
                     freeResponse
@@ -76,12 +79,13 @@
                   :label="`Opção ${index + 1}`"
                   maxlength="100"
                   :rules="[(value) => !!value || 'Informe uma opção.']"
-                />
+                  ><template #prepend><q-icon name="mdi-radiobox-marked" /></template
+                ></q-input>
                 <q-btn
                   v-if="options.length > 2"
                   flat
                   round
-                  color="secondary"
+                  text-color="quest-gold"
                   icon="delete_outline"
                   :aria-label="`Remover opção ${index + 1}`"
                   @click="options.splice(index, 1)"
@@ -92,7 +96,7 @@
               <q-btn
                 flat
                 no-caps
-                color="secondary"
+                text-color="quest-gold"
                 icon="add"
                 label="Adicionar opção"
                 @click="addOption"
@@ -102,7 +106,14 @@
           </q-card-section>
           <q-card-actions align="right" class="form-actions">
             <q-btn flat no-caps label="Cancelar" to="/votacoes" />
-            <q-btn unelevated no-caps color="secondary" label="Criar votação" type="submit" />
+            <q-btn
+              unelevated
+              no-caps
+              color="quest-gold"
+              icon="check_circle_outline"
+              label="Criar votação"
+              type="submit"
+            />
           </q-card-actions>
         </q-form>
       </q-card>
@@ -159,30 +170,6 @@ function createPoll() {
 </script>
 
 <style scoped lang="scss">
-.page-heading {
-  display: flex;
-  gap: 18px;
-}
-.heading-icon {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  flex: none;
-}
-.eyebrow {
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-h1 {
-  font-size: clamp(28px, 4vw, 38px);
-  line-height: 1.2;
-  margin: 4px 0 8px;
-}
-.page-heading p {
-  margin: 0;
-}
 .form-card {
   width: 100%;
   color: #f8f4fb;
@@ -222,10 +209,6 @@ h1 {
 .response-mode-description {
   color: #b9a9c4;
   font-size: 13px;
-}
-.form-card :deep(.q-field__control) {
-  background: #30203f;
-  border-radius: 9px;
 }
 .option-row {
   display: flex;

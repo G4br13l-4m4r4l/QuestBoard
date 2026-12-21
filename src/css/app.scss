@@ -39,7 +39,7 @@
 // QDrawer places custom classes on its content; the white default belongs to the outer aside.
 .app-shell .q-drawer,
 .app-shell .q-drawer__content.app-drawer {
-  background-color: #3a254d !important;
+  background: linear-gradient(165deg, #301b45, #1b102c) !important;
   color: #f8f4fb;
 }
 
@@ -73,120 +73,428 @@
   text-transform: uppercase;
 }
 
-.quest-page .page-heading {
-  align-items: center;
-  margin-bottom: 30px;
-  padding-bottom: 25px;
-  border-bottom: 1px solid rgba(219, 184, 111, 0.25);
-}
-
-.quest-page .page-heading .heading-icon,
-.quest-page .item-card .item-icon {
-  color: #dbb86f;
-  background: #382249;
-  border: 1px solid #665079;
-  border-radius: 11px;
-}
-
-.quest-page .page-heading .eyebrow {
-  color: #dbb86f;
-  letter-spacing: 0.2em;
-}
-
-.quest-page .page-heading h1 {
-  color: #f8f4fb;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-weight: 400;
-}
-
-.quest-page .page-heading p,
-.quest-page .section-heading p,
-.quest-page .config-card p,
-.quest-page .item-description,
-.quest-page .text-grey-7 {
-  color: #b9a9c4 !important;
-}
-
-.quest-page .page-content .mock-banner {
-  color: #d6c2e5;
-  background: #30203f;
-  border: 1px solid #59446b;
-}
-
-.quest-page .stats-grid .stat-card,
-.quest-page .items-grid .item-card,
-.quest-page .config-grid .config-card {
-  color: #f8f4fb;
-  background: #271637;
-  border-color: #4a365a;
-  border-radius: 13px;
-  box-shadow: 0 8px 22px rgba(8, 3, 16, 0.13);
-}
-
-.quest-page .stats-grid .stat-card {
-  border-top: 2px solid #dbb86f;
-}
-
-.quest-page .stat-card .stat-value {
-  color: #f8f4fb;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-weight: 400;
-}
-
-.quest-page .content-section h2,
-.quest-page .config-card h2 {
-  color: #f8f4fb;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 24px;
-  font-weight: 400;
-}
-
-.quest-page .item-card h3 {
-  color: #f8f4fb;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 19px;
-  font-weight: 400;
-}
-
-.quest-page .item-card .item-meta {
-  color: #dbb86f;
-}
-
-.quest-page .item-card .q-badge,
-.quest-page .config-card .q-badge {
-  border-radius: 5px;
-}
-
-.quest-page .config-card .preference-row {
-  border-top-color: #4a365a;
-}
-
-.quest-page .config-card .q-field__control {
-  color: #f8f4fb;
-  background: #30203f;
-  border-radius: 9px;
-}
-
-.quest-page .config-card .q-field__control::before {
-  border-color: #665079;
-}
-
-.quest-page .config-card .q-field__native,
-.quest-page .config-card .q-field__label,
-.quest-page .config-card .q-field__input {
-  color: #f8f4fb;
-}
-
-.quest-page .config-card .q-field__bottom {
-  color: #a999b6;
-}
-
 @media (max-width: 700px) {
   .quest-page .page-content.quest-content,
   .quest-content {
     padding: 24px 16px 52px;
   }
-  .quest-page .page-heading {
-    align-items: flex-start;
+}
+.quest-page,
+.quest-dialog {
+  --gold: #edca83;
+  --line: #634672;
+  --ink: #1b102c;
+}
+.quest-page.q-page
+  :is(.character-sheet section, .q-card, .quick-card, .feature-card, .calendar-panel),
+.q-dialog .q-card.quest-dialog {
+  background:
+    radial-gradient(ellipse 420px 180px at 0 0, #54326e77, transparent),
+    linear-gradient(120deg, #2b193e, #221431);
+  border: 1px solid var(--line);
+  box-shadow:
+    inset 0 1px #eac28225,
+    0 8px 24px #0d031b33;
+  border-radius: 16px;
+}
+.quest-page .quest-content .crest,
+.quest-page .session-heading .crest,
+.quest-dialog h2 .crest {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  color: #ffdf9e;
+  background: radial-gradient(circle, #583871, #1b102c);
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px #261435,
+    0 0 0 4px #966d50,
+    0 0 18px #c38afe44;
+  font-size: 21px;
+  margin-left: 4px;
+  &::after {
+    content: '';
+    position: absolute;
+    right: -7px;
+    width: 6px;
+    height: 6px;
+    background: var(--gold);
+    transform: rotate(45deg);
+  }
+}
+:is(.quest-page, .quest-dialog) .q-field.q-field--outlined {
+  min-width: 0;
+  .q-field__control {
+    background: var(--ink);
+    border-radius: 10px;
+    &::before {
+      border-color: var(--line);
+    }
+    &:hover::before {
+      border-color: #ac8bbf;
+    }
+  }
+  .q-field__label {
+    color: #d7c6e4;
+  }
+  .q-field__prepend,
+  .q-field__append {
+    color: #d5b078;
+    font-size: 21px;
+  }
+  .q-chip {
+    background: #513464;
+    color: #ffebc2;
+  }
+  &.q-field--focused:not(.q-field--error) {
+    .q-field__control::after {
+      border-color: var(--gold);
+      box-shadow: 0 0 12px #eac28222;
+    }
+    .q-field__label {
+      color: var(--gold);
+    }
+  }
+  &.q-field--error {
+    .q-field__bottom,
+    .q-field__label,
+    .q-field__control {
+      color: #ffafaa !important;
+    }
+  }
+}
+
+// Page titles and section dividers
+.quest-page {
+  .page-heading:not(.session-heading),
+  .page-title {
+    position: relative;
+    text-align: center;
+    display: block;
+    margin: 0 auto 28px;
+    background: radial-gradient(ellipse closest-side, #61387a55, transparent);
+    padding: 0 68px;
+    .heading-icon,
+    .q-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    .heading-icon {
+      display: grid;
+      place-items: center;
+      left: 0;
+      width: 48px;
+      height: 48px;
+    }
+    .q-btn {
+      right: 0;
+    }
+    .q-space {
+      display: none;
+    }
+    .eyebrow,
+    .quest-eyebrow {
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      &::before,
+      &::after {
+        content: '✦';
+        margin: 0 8px;
+      }
+    }
+    h1 {
+      margin: 6px 0;
+      color: #fff1d6;
+      font:
+        normal clamp(28px, 4vw, 40px)/1.2 Georgia,
+        serif;
+      overflow-wrap: anywhere;
+    }
+    p:last-child {
+      margin: 0;
+      color: #cbbad8;
+    }
+  }
+  .session-heading .heading-icon.crest {
+    width: 44px;
+    height: 44px;
+  }
+  .session-heading h1 {
+    color: #fff1d6;
+    font-family: Georgia, serif;
+    font-weight: 400;
+  }
+  .session-heading p {
+    color: #cbbad8;
+  }
+  .page-content .mock-banner {
+    color: #cfbfdc;
+    border: 1px solid #513760;
+    background: var(--ink);
+    font-size: 13px;
+    .q-icon {
+      color: var(--gold);
+    }
+  }
+  .stat-card .stat-value {
+    font:
+      normal 28px Georgia,
+      serif;
+    color: var(--gold);
+  }
+  .stat-icon {
+    margin-right: 20px;
+  }
+  .stat-card .q-card__section {
+    padding: 20px;
+  }
+  .text-grey-7 {
+    color: #cbbad8 !important;
+  }
+  .section-heading p,
+  .item-card .item-description {
+    color: #cbbad8;
+  }
+  .section-title-row h2 {
+    flex: 1;
+  }
+  .item-card {
+    height: 100%;
+    .q-card__section {
+      padding: 22px;
+    }
+    .item-icon {
+      margin-right: 20px;
+    }
+    h3 {
+      font:
+        normal 20px/1.25 Georgia,
+        serif;
+      color: #fff1d6;
+    }
+    .item-meta {
+      color: var(--gold);
+      margin: 7px 0;
+    }
+  }
+  .item-card .q-badge,
+  .preferences-card .q-badge {
+    border-radius: 20px;
+    background: #412756 !important;
+    color: #efddfc;
+    border: 1px solid #725189;
+    &.bg-positive {
+      color: #a5efd3;
+      background: #173635 !important;
+      border-color: #386458;
+    }
+    &.bg-secondary {
+      color: #ffdc96;
+      background: #3d2b36 !important;
+      border-color: #805f49;
+    }
+  }
+  .poll-link:hover .item-card,
+  .quick-card:hover,
+  .feature-card:hover {
+    border-color: var(--gold);
+    box-shadow: 0 0 20px #a076d526;
+  }
+  .quick-grid .quick-card,
+  .feature-grid .feature-card {
+    padding: 24px;
+    gap: 3px;
+  }
+  .quick-card strong,
+  .feature-card strong,
+  .hero-copy h2,
+  .home-section-title h2 {
+    color: #fff1d6;
+  }
+  .feature-card .feature-link,
+  .home-hero .quest-eyebrow {
+    color: var(--gold);
+  }
+  .home-section-title .title-rule {
+    background: linear-gradient(90deg, #ad845d, transparent);
+  }
+  .content-section h2,
+  .q-card h2 {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: #fff1d6;
+    font:
+      normal clamp(21px, 2.4vw, 24px)/1.25 Georgia,
+      serif;
+    margin: 0 0 8px;
+    &::after {
+      content: '';
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, #ad845d, transparent);
+    }
+  }
+  .content-section h2::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: var(--gold);
+    transform: rotate(45deg);
+    box-shadow: 0 0 10px #edca8366;
+    flex: none;
+    margin-left: 3px;
+  }
+  .q-card h2 {
+    margin-bottom: 16px;
+  }
+  .q-card .response-mode,
+  .q-card .reward-toggle,
+  .options .q-radio {
+    background: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .options .q-radio[aria-checked='true'] {
+    border-color: var(--gold);
+    background: #3d264c;
+  }
+  .config-card .q-avatar {
+    background: linear-gradient(#342248, #8965ae);
+  }
+  .config-card .profile-details {
+    overflow-wrap: anywhere;
+    min-width: 120px;
+  }
+  .config-card .preference-row {
+    border-color: #553964;
+  }
+  .q-card .q-avatar,
+  .item-card .portrait {
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    box-shadow:
+      0 0 0 3px #211433,
+      0 0 0 4px #aa825b,
+      0 0 20px #c38afe55;
+  }
+  .calendar-panel .calendar-period .q-btn,
+  .calendar-panel .calendar-arrows .q-btn,
+  .session-layout .back-link {
+    color: var(--gold);
+  }
+  .calendar-panel .calendar-toolbar {
+    border-color: #755474;
+  }
+  .calendar-panel .session-calendar .q-date__calendar-days .q-btn:not(.bg-amber-4) {
+    background: var(--ink);
+    border: 1px solid #513464;
+    &:hover {
+      border-color: var(--gold);
+    }
+  }
+  .mission-image-container,
+  .poll-image-container,
+  .session-art img {
+    outline: 1px solid #9c7759;
+    outline-offset: -1px;
+  }
+}
+.q-dialog .q-card.quest-dialog {
+  h2 {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    color: #fff1d6;
+    font:
+      normal 23px/1.25 Georgia,
+      serif;
+    margin: 0 0 14px;
+  }
+  .q-card__section {
+    padding: 22px;
+  }
+  .q-card__actions {
+    padding: 0 18px 18px;
+  }
+}
+:is(.quest-page, .quest-dialog) {
+  .text-quest-gold,
+  .text-secondary {
+    color: var(--gold) !important;
+  }
+  .text-negative {
+    color: #ffafaa !important;
+  }
+  .q-btn:not(.q-btn--round).bg-quest-gold,
+  .q-btn--outline.text-quest-gold {
+    border-radius: 10px;
+    min-height: 42px;
+  }
+  .q-btn.bg-quest-gold {
+    color: #251438 !important;
+    background: linear-gradient(115deg, #ffe4ad, #d6a75e) !important;
+    font-weight: 700;
+    box-shadow: 0 2px 12px #12091d44;
+    &:hover {
+      filter: brightness(1.08);
+    }
+    &.q-btn--round {
+      box-shadow:
+        0 0 0 3px #211433,
+        0 0 0 4px #9b7557;
+    }
+  }
+  .q-field__native {
+    color-scheme: dark;
+  }
+  .q-field__bottom {
+    color: #cbbad8;
+  }
+  .q-field--error .q-field__bottom {
+    color: #ffafaa;
+  }
+  .q-card__actions {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 700px) {
+  .quest-page {
+    .page-heading:not(.session-heading),
+    .page-title {
+      padding: 0;
+      margin-bottom: 22px;
+      .heading-icon {
+        position: relative;
+        transform: none;
+        margin: 0 auto 16px;
+        width: 42px;
+        height: 42px;
+      }
+      .q-btn {
+        top: 21px;
+        right: 5px;
+      }
+    }
+    .item-card .q-card__section,
+    .config-card .q-card__section,
+    .form-card .q-card__section,
+    .mission-card .q-card__section,
+    .poll-card .q-card__section {
+      padding: 18px;
+    }
+    .q-card .q-card__actions {
+      padding: 0 16px 18px;
+    }
+  }
+  :is(.quest-page, .quest-dialog) .q-field__prepend {
+    padding-right: 6px;
   }
 }

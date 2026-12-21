@@ -2,7 +2,7 @@
   <q-page class="quest-page">
     <div class="page-content quest-content">
       <div class="page-heading">
-        <div class="heading-icon"><q-icon name="flag" size="30px" /></div>
+        <div class="heading-icon crest"><q-icon name="flag" size="30px" /></div>
         <div>
           <div class="eyebrow">Jornada do grupo</div>
           <h1>Nova missão</h1>
@@ -12,7 +12,7 @@
       <q-card flat bordered class="mission-card creation-card">
         <q-form @submit.prevent="createMission">
           <q-card-section>
-            <h2>Detalhes da missão</h2>
+            <h2><q-icon class="crest" name="mdi-flag-outline" />Detalhes da missão</h2>
             <p class="description">Defina o objetivo e sua recompensa.</p>
             <q-input
               v-model.trim="title"
@@ -21,7 +21,8 @@
               label="Título da missão"
               maxlength="100"
               :rules="[(value) => !!value || 'Informe o título da missão.']"
-            />
+              ><template #prepend><q-icon name="mdi-feather" /></template
+            ></q-input>
             <q-input
               v-model.trim="description"
               dark
@@ -30,9 +31,10 @@
               label="Descrição"
               maxlength="500"
               :rules="[(value) => !!value || 'Informe a descrição da missão.']"
-            />
+              ><template #prepend><q-icon name="mdi-text-box-outline" /></template
+            ></q-input>
             <div class="q-mb-lg">
-              <div class="q-mb-sm">Tipo de missão</div>
+              <div class="q-mb-sm quest-eyebrow">Tipo de missão</div>
               <q-option-group
                 v-model="type"
                 dark
@@ -59,14 +61,16 @@
               label="Recompensa"
               maxlength="200"
               :rules="[(value) => !!value || 'Informe a recompensa.']"
-            />
+              ><template #prepend><q-icon name="mdi-treasure-chest" /></template
+            ></q-input>
             <p v-if="error" role="alert" class="text-negative">{{ error }}</p>
           </q-card-section>
           <q-card-actions align="right" class="actions"
             ><q-btn flat no-caps label="Cancelar" to="/missoes" /><q-btn
               unelevated
               no-caps
-              color="secondary"
+              color="quest-gold"
+              icon="check_circle_outline"
               label="Criar missão"
               type="submit"
           /></q-card-actions>

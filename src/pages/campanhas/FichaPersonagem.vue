@@ -208,12 +208,7 @@
               :rules="[checkInventory]"
               ><template #prepend><q-icon name="mdi-bag-personal-outline" /></template
             ></q-input>
-            <q-input
-              dark
-              outlined
-              autogrow
-              v-model="sheet.extras"
-              label="Moedas e itens pequenos"
+            <q-input dark outlined autogrow v-model="sheet.extras" label="Moedas e itens pequenos"
               ><template #prepend><q-icon name="mdi-gold" /></template
             ></q-input>
           </div>
@@ -436,11 +431,6 @@ function save() {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.character-sheet {
-  --gold: #edca83;
-  --line: #634672;
-  --ink: #1b102c;
-}
 .sheet-header {
   position: relative;
   text-align: center;
@@ -470,14 +460,6 @@ h1 {
   margin-top: 6px;
 }
 section {
-  background:
-    radial-gradient(ellipse 420px 180px at 0 0, #54326e77, transparent),
-    linear-gradient(120deg, #2b193e, #221431);
-  border: 1px solid var(--line);
-  box-shadow:
-    inset 0 1px #eac28225,
-    0 8px 24px #0d031b33;
-  border-radius: 16px;
   padding: clamp(18px, 2.2vw, 28px);
   margin-bottom: 22px;
 }
@@ -491,30 +473,6 @@ h2 {
     height: 1px;
     flex: 1;
     background: linear-gradient(90deg, #ad845d, transparent);
-  }
-}
-.crest {
-  flex: none;
-  width: 36px;
-  height: 36px;
-  color: #ffdf9e;
-  background: radial-gradient(circle, #583871, #1b102c);
-  border: 1px solid var(--gold);
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 3px #261435,
-    0 0 0 4px #966d50,
-    0 0 18px #c38afe44;
-  font-size: 21px;
-  margin-left: 4px;
-  &::after {
-    content: '';
-    position: absolute;
-    right: -7px;
-    width: 6px;
-    height: 6px;
-    background: var(--gold);
-    transform: rotate(45deg);
   }
 }
 .grid {
@@ -548,47 +506,6 @@ b {
   }
   p {
     margin-top: 4px;
-  }
-}
-:deep(.q-field) {
-  min-width: 0;
-  .q-field__control {
-    background: var(--ink);
-    border-radius: 10px;
-    &::before {
-      border-color: var(--line);
-    }
-    &:hover::before {
-      border-color: #ac8bbf;
-    }
-  }
-  .q-field__label {
-    color: #d7c6e4;
-  }
-  .q-field__prepend,
-  .q-field__append {
-    color: #d5b078;
-    font-size: 21px;
-  }
-  .q-chip {
-    background: #513464;
-    color: #ffebc2;
-  }
-  &.q-field--focused:not(.q-field--error) {
-    .q-field__control::after {
-      border-color: var(--gold);
-      box-shadow: 0 0 12px #eac28222;
-    }
-    .q-field__label {
-      color: var(--gold);
-    }
-  }
-  &.q-field--error {
-    .q-field__bottom,
-    .q-field__label,
-    .q-field__control {
-      color: #ffafaa !important;
-    }
   }
 }
 .attribute-heading {

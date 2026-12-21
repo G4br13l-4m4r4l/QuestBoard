@@ -13,7 +13,7 @@
 
       <div>
         <div class="page-heading session-heading">
-          <div class="heading-icon"><q-icon name="event" size="30px" /></div>
+          <div class="heading-icon crest"><q-icon name="event" size="30px" /></div>
           <div>
             <h1>Nova sessão</h1>
             <p>Selecione um dia no calendário para agendar a aventura.</p>
@@ -81,10 +81,12 @@
     </div>
 
     <q-dialog v-model="detailsOpen" aria-labelledby="session-details-title">
-      <q-card flat bordered class="session-dialog">
+      <q-card flat bordered class="session-dialog quest-dialog">
         <q-form @submit.prevent="createSession">
           <q-card-section>
-            <h2 id="session-details-title">Detalhes da sessão</h2>
+            <h2 id="session-details-title">
+              <q-icon class="crest" name="mdi-calendar-month-outline" />Detalhes da sessão
+            </h2>
             <p class="session-date">{{ selectedDateLabel }}</p>
             <q-input
               v-model.trim="title"
@@ -94,7 +96,8 @@
               label="Título da aventura"
               maxlength="100"
               :rules="[(value) => !!value || 'Informe o título da aventura.']"
-            />
+              ><template #prepend><q-icon name="mdi-feather" /></template
+            ></q-input>
             <q-input
               v-model.trim="description"
               dark
@@ -103,7 +106,8 @@
               label="Descrição"
               maxlength="500"
               :rules="[(value) => !!value || 'Informe a descrição da aventura.']"
-            />
+              ><template #prepend><q-icon name="mdi-text-box-outline" /></template
+            ></q-input>
             <q-input
               v-model="time"
               dark
@@ -112,7 +116,8 @@
               label="Horário"
               stack-label
               :rules="[(value) => !!value || 'Informe o horário da sessão.']"
-            />
+              ><template #prepend><q-icon name="mdi-clock-outline" /></template
+            ></q-input>
             <p v-if="error" role="alert" class="save-error">{{ error }}</p>
           </q-card-section>
           <q-card-actions align="right" class="dialog-actions">
@@ -120,7 +125,8 @@
             <q-btn
               unelevated
               no-caps
-              color="secondary"
+              color="quest-gold"
+              icon="event"
               label="Agendar sessão"
               type="submit"
               :loading="saving"
@@ -389,10 +395,6 @@ h1 {
 .session-date {
   margin: 6px 0 18px;
   color: #dbb86f;
-}
-.session-dialog :deep(.q-field__control) {
-  background: #30203f;
-  border-radius: 9px;
 }
 .save-error {
   color: #ffa7a7;

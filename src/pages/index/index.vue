@@ -1,8 +1,8 @@
 <template>
   <q-page class="quest-page">
     <div class="quest-content">
-      <div class="home-intro">
-        <p class="quest-eyebrow">✦ &nbsp; VISÃO GERAL DA AVENTURA</p>
+      <div class="home-intro page-title">
+        <p class="quest-eyebrow">VISÃO GERAL DA AVENTURA</p>
         <h1>O salão da sua jornada</h1>
         <p>Campanhas, encontros e missões reunidos em um só lugar.</p>
       </div>
@@ -12,7 +12,14 @@
           <p class="quest-eyebrow">CRÔNICAS DE VALDORA</p>
           <h2>Uma nova aventura espera pelo seu grupo.</h2>
           <p>Prepare a próxima sessão e acompanhe os caminhos que sua história ainda vai tomar.</p>
-          <q-btn to="/sessoes" color="secondary" no-caps unelevated label="Ver próximas sessões" />
+          <q-btn
+            to="/sessoes"
+            color="quest-gold"
+            icon="event"
+            no-caps
+            unelevated
+            label="Ver próximas sessões"
+          />
         </div>
         <img :src="logo" alt="Mago em forma de dado com espada e cajado" />
       </section>
@@ -30,7 +37,7 @@
       </div>
       <div class="quick-grid">
         <router-link v-for="entry in quickLinks" :key="entry.to" :to="entry.to" class="quick-card">
-          <span class="quick-icon"><q-icon :name="entry.icon" size="25px" /></span>
+          <span class="quick-icon crest"><q-icon :name="entry.icon" size="25px" /></span>
           <strong>{{ entry.title }}</strong>
           <small>{{ entry.description }}</small>
           <span class="quick-arrow" aria-hidden="true">→</span>
@@ -46,7 +53,7 @@
       </div>
       <div class="feature-grid">
         <router-link to="/sessoes" class="feature-card">
-          <span class="feature-icon"><q-icon name="event" size="23px" /></span>
+          <span class="feature-icon crest"><q-icon name="event" size="23px" /></span>
           <span class="feature-label">PRÓXIMA SESSÃO</span>
           <strong>{{ nextSession.title }}</strong>
           <small>{{ nextSession.meta }}</small>
@@ -54,7 +61,7 @@
           <span class="feature-link">Abrir sessões →</span>
         </router-link>
         <router-link to="/missoes" class="feature-card">
-          <span class="feature-icon"><q-icon name="flag" size="23px" /></span>
+          <span class="feature-icon crest"><q-icon name="flag" size="23px" /></span>
           <span class="feature-label">MISSÃO EM ANDAMENTO</span>
           <strong>{{ activeQuest.title }}</strong>
           <small>{{ activeQuest.meta }}</small>

@@ -2,7 +2,7 @@
   <q-page class="quest-page">
     <div class="page-content quest-content">
       <div class="page-heading">
-        <div class="heading-icon"><q-icon name="flag" size="30px" /></div>
+        <div class="heading-icon crest"><q-icon name="flag" size="30px" /></div>
         <div>
           <div class="eyebrow">Jornada do grupo</div>
           <h1>{{ mission ? mission.title : 'Missão não encontrada' }}</h1>
@@ -18,7 +18,7 @@
       <div v-if="mission" class="mission-layout">
         <q-card flat bordered class="mission-card">
           <q-card-section>
-            <h2>Sobre esta missão</h2>
+            <h2><q-icon class="crest" name="mdi-flag-outline" />Sobre esta missão</h2>
             <p class="description mission-description">{{ mission.description }}</p>
             <p>
               <strong>Tipo:</strong> {{ mission.type === 'principal' ? 'Principal' : 'Secundária' }}
@@ -36,7 +36,7 @@
               v-if="mission.status !== 'concluida'"
               unelevated
               no-caps
-              color="secondary"
+              color="quest-gold"
               label="Marcar como concluída"
               @click="completeMission"
             />
