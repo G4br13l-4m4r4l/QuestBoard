@@ -80,6 +80,7 @@
   }
 }
 .quest-page,
+.login-page,
 .quest-dialog {
   --gold: #edca83;
   --line: #634672;
@@ -87,6 +88,7 @@
 }
 .quest-page.q-page
   :is(.character-sheet section, .q-card, .quick-card, .feature-card, .calendar-panel),
+.login-page .login-content,
 .q-dialog .q-card.quest-dialog {
   background:
     radial-gradient(ellipse 420px 180px at 0 0, #54326e77, transparent),
@@ -99,6 +101,7 @@
 }
 .quest-page .quest-content .crest,
 .quest-page .session-heading .crest,
+.login-page .crest,
 .quest-dialog h2 .crest {
   position: relative;
   flex: none;
@@ -124,7 +127,7 @@
     transform: rotate(45deg);
   }
 }
-:is(.quest-page, .quest-dialog) .q-field.q-field--outlined {
+:is(.quest-page, .quest-dialog, .login-page) .q-field.q-field--outlined {
   min-width: 0;
   .q-field__control {
     background: var(--ink);
@@ -424,7 +427,7 @@
     padding: 0 18px 18px;
   }
 }
-:is(.quest-page, .quest-dialog) {
+:is(.quest-page, .quest-dialog, .login-page) {
   .text-quest-gold,
   .text-secondary {
     color: var(--gold) !important;
