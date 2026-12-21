@@ -1,17 +1,17 @@
 <template>
   <q-page class="quest-page">
-    <div class="quest-content">
-      <header class="page-heading row no-wrap">
+    <div class="quest-content character-sheet">
+      <header class="sheet-header">
         <q-btn flat round icon="arrow_back" to="/campanhas" aria-label="Voltar para campanhas" />
         <div>
-          <div class="quest-eyebrow">Terravoid · Nível I</div>
+          <div class="quest-eyebrow">✦ &nbsp; Terravoid · Nível I &nbsp; ✦</div>
           <h1>{{ id ? 'Ficha do personagem' : 'Novo personagem' }}</h1>
         </div>
       </header>
       <p v-if="!sheet" role="alert">Ficha não encontrada neste navegador.</p>
       <q-form v-else @submit="save">
         <section>
-          <h2>Identidade</h2>
+          <h2><q-icon class="crest" name="mdi-account-circle-outline" />Identidade</h2>
           <div class="grid">
             <q-input
               dark
@@ -21,15 +21,19 @@
               label="Nome do personagem"
               maxlength="80"
               :rules="[required]"
-            />
+              ><template #prepend><q-icon name="mdi-feather" /></template
+            ></q-input>
             <q-select
+              popup-content-class="character-options"
               dark
               outlined
               v-model="sheet.campaign"
               :options="campaigns"
               label="Campanha"
-            />
+              ><template #prepend><q-icon name="mdi-map-outline" /></template
+            ></q-select>
             <q-select
+              popup-content-class="character-options"
               dark
               outlined
               hide-bottom-space
@@ -37,8 +41,10 @@
               label="Espécie"
               :options="[...Object.keys(species), 'Personalizada']"
               :rules="[required]"
-            />
+              ><template #prepend><q-icon name="mdi-dna" /></template
+            ></q-select>
             <q-select
+              popup-content-class="character-options"
               dark
               outlined
               hide-bottom-space
@@ -46,7 +52,8 @@
               label="Classe inicial"
               :options="Object.keys(classes)"
               :rules="[required]"
-            />
+              ><template #prepend><q-icon name="mdi-chess-knight" /></template
+            ></q-select>
             <template v-if="custom">
               <q-input
                 dark
@@ -66,6 +73,7 @@
               />
             </template>
             <q-select
+              popup-content-class="character-options"
               v-if="starcan"
               dark
               outlined
@@ -74,8 +82,10 @@
               :options="elements"
               label="Elemento de nascimento"
               :rules="[required]"
-            />
+              ><template #prepend><q-icon name="mdi-star-four-points-outline" /></template
+            ></q-select>
             <q-select
+              popup-content-class="character-options"
               v-if="caster"
               dark
               outlined
@@ -84,9 +94,10 @@
               :options="elements"
               label="Elemento de canalização"
               :rules="[required]"
-            />
+              ><template #prepend><q-icon name="mdi-creation" /></template
+            ></q-select>
           </div>
-          <div v-if="lineage || role" class="grid q-mt-md">
+          <div v-if="lineage || role" class="grid traits">
             <div v-if="lineage">
               <strong>{{ lineage.element }} · {{ lineage.skill }}</strong>
               <p>{{ lineage.effect }}</p>
@@ -99,16 +110,15 @@
         </section>
 
         <section>
-          <div class="row items-center justify-between">
-            <h2>Atributos</h2>
+          <div class="attribute-heading">
+            <h2><q-icon class="crest" name="mdi-dice-d20-outline" />Atributos</h2>
             <strong aria-live="polite" :class="{ warning: remaining === null || remaining < 0 }">{{
               balance
             }}</strong>
           </div>
           <q-linear-progress
-            class="q-my-sm"
             rounded
-            color="secondary"
+            class="progress"
             size="6px"
             :value="remaining === null ? 0 : Math.min(1, 1 - remaining / points)"
           />
@@ -118,6 +128,7 @@
           </p>
           <div class="grid scores">
             <div v-for="key in attributes" :key="key" class="score">
+              <q-icon class="attribute-icon" :name="attributeIcons[key]" />
               <label :for="key"
                 >{{ key }} <small>Mod. +{{ modifier(sheet.attributes[key]) }}</small></label
               >
@@ -153,7 +164,7 @@
           </div>
           <div class="stats">
             <div v-for="(value, label) in combatStats(sheet)" :key="label">
-              <b>{{ value }}</b
+              <q-icon :name="statIcons[label]" /><b>{{ value }}</b
               >{{ label }}
             </div>
           </div>
@@ -163,16 +174,19 @@
         </section>
 
         <section>
-          <h2>Equipamentos</h2>
+          <h2><q-icon class="crest" name="mdi-sword-cross" />Equipamentos</h2>
           <div class="grid">
             <q-select
+              popup-content-class="character-options"
               dark
               outlined
               v-model="sheet.armor"
               label="Armadura"
               :options="Object.keys(armor)"
-            />
+              ><template #prepend><q-icon name="mdi-shield-half-full" /></template
+            ></q-select>
             <q-select
+              popup-content-class="character-options"
               dark
               outlined
               v-model="sheet.weapons"
@@ -181,7 +195,8 @@
               use-chips
               :max-values="2"
               :options="weapons"
-            />
+              ><template #prepend><q-icon name="mdi-sword" /></template
+            ></q-select>
             <q-input
               dark
               outlined
@@ -191,20 +206,22 @@
               label="Inventário (um item por linha)"
               hide-bottom-space
               :rules="[checkInventory]"
-            />
+              ><template #prepend><q-icon name="mdi-bag-personal-outline" /></template
+            ></q-input>
             <q-input
               dark
               outlined
               autogrow
               v-model="sheet.extras"
-              label="Moedas, chaves e itens pequenos"
-            />
+              label="Moedas e itens pequenos"
+              ><template #prepend><q-icon name="mdi-gold" /></template
+            ></q-input>
           </div>
           <p>Limite de 10 itens, incluindo as armas. Itens pequenos ficam fora da contagem.</p>
         </section>
 
         <section v-if="caster || starcan">
-          <h2>Magias</h2>
+          <h2><q-icon class="crest" name="mdi-creation" />Magias</h2>
           <template v-if="caster">
             <p>
               Equilibre a energia positiva de Poder, Quantidade, Efeito, Distância e Duração com a
@@ -216,7 +233,8 @@
               autogrow
               v-model="sheet.spell"
               label="Magia de nível I e modificadores"
-            />
+              ><template #prepend><q-icon name="mdi-auto-fix" /></template
+            ></q-input>
           </template>
           <q-input
             v-if="starcan"
@@ -226,23 +244,32 @@
             autogrow
             v-model="sheet.innateSpell"
             label="Magia inata e modificadores"
-          />
+            ><template #prepend><q-icon name="mdi-star-four-points" /></template
+          ></q-input>
         </section>
         <section>
-          <h2>História e proezas</h2>
+          <h2>
+            <q-icon class="crest" name="mdi-book-open-page-variant-outline" />História e proezas
+          </h2>
           <div class="background-layout">
             <CharacterPortrait v-model="sheet.image" @processing="processingImage = $event" />
             <div class="feats">
               <q-select
+                popup-content-class="character-options"
                 dark
                 outlined
                 clearable
                 v-model="sheet.focus"
                 label="Atributo de foco da sessão"
                 :options="attributes"
-              />
-              <q-input dark outlined autogrow v-model="sheet.feat1" label="Primeira proeza" />
-              <q-input dark outlined autogrow v-model="sheet.feat2" label="Segunda proeza" />
+                ><template #prepend><q-icon name="mdi-bullseye-arrow" /></template
+              ></q-select>
+              <q-input dark outlined autogrow v-model="sheet.feat1" label="Primeira proeza"
+                ><template #prepend><q-icon name="mdi-flag-outline" /></template
+              ></q-input>
+              <q-input dark outlined autogrow v-model="sheet.feat2" label="Segunda proeza"
+                ><template #prepend><q-icon name="mdi-flag-checkered" /></template
+              ></q-input>
               <p>
                 Combine duas proezas com o mestre. Ao concluir uma delas, ganhe 10 pontos no
                 atributo de foco após a criação.
@@ -265,7 +292,8 @@
           <q-btn
             unelevated
             no-caps
-            color="secondary"
+            class="submit"
+            icon="mdi-check-decagram-outline"
             type="submit"
             :disable="remaining !== 0 || processingImage"
             :label="id ? 'Salvar alterações' : 'Criar personagem'"
@@ -295,6 +323,27 @@ import {
   species,
   weapons,
 } from '@/data/characters.js'
+
+const attributeIcons = {
+  Força: 'mdi-arm-flex',
+  Resistência: 'mdi-shield-plus-outline',
+  Mana: 'mdi-water',
+  Agilidade: 'mdi-lightning-bolt',
+  Precisão: 'mdi-crosshairs-gps',
+  Velocidade: 'mdi-run-fast',
+  Inteligência: 'mdi-brain',
+  Percepção: 'mdi-eye-outline',
+  Furtividade: 'mdi-eye-off-outline',
+  Carisma: 'mdi-drama-masks',
+}
+const statIcons = {
+  'Vida máxima': 'mdi-heart',
+  'Mana máxima': 'mdi-water',
+  'Dano físico base': 'mdi-sword',
+  'Dano mágico base': 'mdi-auto-fix',
+  Movimento: 'mdi-shoe-print',
+  Mitigação: 'mdi-shield-outline',
+}
 
 const props = defineProps({ id: String })
 const router = useRouter()
@@ -387,28 +436,86 @@ function save() {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.page-heading {
-  gap: 14px;
+.character-sheet {
+  --gold: #edca83;
+  --line: #634672;
+  --ink: #1b102c;
+}
+.sheet-header {
+  position: relative;
+  text-align: center;
+  margin: 0 0 28px;
+  padding: 0 46px;
+  background: radial-gradient(ellipse closest-side, #61387a55, transparent);
+  .q-btn {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    color: var(--gold);
+    border: 1px solid var(--line);
+    background: #291939;
+  }
 }
 h1,
 h2 {
   margin: 0;
   font:
-    normal 24px Georgia,
+    normal 24px/1.2 Georgia,
     serif;
+  color: #fff1d6;
 }
 h1 {
-  font-size: clamp(26px, 4vw, 38px);
-}
-h2 {
-  margin-bottom: 14px;
+  font-size: clamp(28px, 4vw, 40px);
+  margin-top: 6px;
 }
 section {
-  background: #271637;
-  border: 1px solid #4a365a;
-  border-radius: 14px;
-  padding: clamp(16px, 2vw, 26px);
-  margin-bottom: 18px;
+  background:
+    radial-gradient(ellipse 420px 180px at 0 0, #54326e77, transparent),
+    linear-gradient(120deg, #2b193e, #221431);
+  border: 1px solid var(--line);
+  box-shadow:
+    inset 0 1px #eac28225,
+    0 8px 24px #0d031b33;
+  border-radius: 16px;
+  padding: clamp(18px, 2.2vw, 28px);
+  margin-bottom: 22px;
+}
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+  &::after {
+    content: '';
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(90deg, #ad845d, transparent);
+  }
+}
+.crest {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  color: #ffdf9e;
+  background: radial-gradient(circle, #583871, #1b102c);
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px #261435,
+    0 0 0 4px #966d50,
+    0 0 18px #c38afe44;
+  font-size: 21px;
+  margin-left: 4px;
+  &::after {
+    content: '';
+    position: absolute;
+    right: -7px;
+    width: 6px;
+    height: 6px;
+    background: var(--gold);
+    transform: rotate(45deg);
+  }
 }
 .grid {
   display: grid;
@@ -418,40 +525,152 @@ section {
 p,
 small {
   color: #cbbad8;
-  margin: 6px 0 12px;
+}
+p {
+  margin: 12px 0 0;
+  line-height: 1.55;
+}
+p + .q-field {
+  margin-top: 16px;
 }
 strong,
 b {
-  color: #dbb86f;
+  color: var(--gold);
 }
 .warning {
   color: #ffb29e;
 }
+.traits {
+  margin-top: 20px;
+  > div {
+    border-left: 2px solid #ac865e;
+    padding-left: 14px;
+  }
+  p {
+    margin-top: 4px;
+  }
+}
+:deep(.q-field) {
+  min-width: 0;
+  .q-field__control {
+    background: var(--ink);
+    border-radius: 10px;
+    &::before {
+      border-color: var(--line);
+    }
+    &:hover::before {
+      border-color: #ac8bbf;
+    }
+  }
+  .q-field__label {
+    color: #d7c6e4;
+  }
+  .q-field__prepend,
+  .q-field__append {
+    color: #d5b078;
+    font-size: 21px;
+  }
+  .q-chip {
+    background: #513464;
+    color: #ffebc2;
+  }
+  &.q-field--focused:not(.q-field--error) {
+    .q-field__control::after {
+      border-color: var(--gold);
+      box-shadow: 0 0 12px #eac28222;
+    }
+    .q-field__label {
+      color: var(--gold);
+    }
+  }
+  &.q-field--error {
+    .q-field__bottom,
+    .q-field__label,
+    .q-field__control {
+      color: #ffafaa !important;
+    }
+  }
+}
+.attribute-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  h2 {
+    flex: 1;
+    margin: 0;
+  }
+  strong {
+    font-size: 13px;
+    background: #1c102b;
+    border: 1px solid #815f48;
+    padding: 6px 12px;
+    border-radius: 18px;
+  }
+}
+.progress {
+  color: var(--gold);
+  background: var(--ink);
+  :deep(.q-linear-progress__model) {
+    background: linear-gradient(90deg, #ad79d7, #f4cf89);
+  }
+}
 .scores {
-  gap: 4px 28px;
+  gap: 10px 18px;
+  margin-top: 16px;
 }
 .score {
   display: flex;
   align-items: center;
-  border-bottom: 1px solid #493258;
-  padding: 6px 0;
+  gap: 9px;
+  background: #1d102e;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid #493058;
+  &:focus-within {
+    border-color: var(--gold);
+  }
+  .q-btn {
+    color: #ffdb98;
+    background: #39234a;
+    border: 1px solid #705480;
+  }
+  .q-btn:not(.disabled):hover {
+    background: var(--gold);
+    color: var(--ink);
+  }
+}
+.attribute-icon {
+  color: #cfabe8;
+  font-size: 22px;
+  margin-right: 4px;
 }
 label {
   flex: 1;
+  font-weight: 500;
 }
 small,
 b {
   display: block;
 }
+small {
+  font-weight: 400;
+}
 input {
-  width: 50px;
+  width: 38px;
   appearance: textfield;
-  background: #190b28;
-  border: 1px solid #665079;
-  color: white;
+  background: transparent;
+  border: 0;
+  color: #fff1d6;
   text-align: center;
-  border-radius: 7px;
-  padding: 8px 0;
+  font:
+    normal 21px Georgia,
+    serif;
+  padding: 6px 0;
+  border-radius: 6px;
+  &:focus-visible {
+    outline: 1px solid var(--gold);
+  }
 }
 input::-webkit-inner-spin-button,
 input::-webkit-outer-spin-button {
@@ -461,26 +680,115 @@ input::-webkit-outer-spin-button {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   text-align: center;
-  gap: 12px;
-  padding: 18px 10px;
-  background: #39234a;
-  border-radius: 10px;
+  row-gap: 16px;
+  padding: 18px 0;
+  background: radial-gradient(ellipse at bottom, #48315a, #1b102c);
+  border: 1px solid #795773;
+  border-radius: 12px;
   margin-top: 20px;
   font-size: 13px;
+  color: #e4d5eb;
+  > div + div {
+    border-left: 1px solid #85649466;
+  }
+  .q-icon {
+    font-size: 19px;
+    color: #d7b6f4;
+  }
+  > div:first-child .q-icon {
+    color: #ff949b;
+  }
+  > div:nth-child(2) .q-icon {
+    color: #8ecfff;
+  }
 }
 b {
   font:
     normal 26px Georgia,
     serif;
+  margin: 4px 0;
+}
+footer {
+  color: #d7c6e4;
+  .q-btn {
+    border-radius: 10px;
+    min-height: 44px;
+  }
+  .submit {
+    background: linear-gradient(115deg, #ffe4ad, #d6a75e);
+    color: #251438;
+    font-weight: 700;
+    padding: 0 24px;
+  }
 }
 @media (max-width: 950px) {
   .stats {
     grid-template-columns: repeat(3, 1fr);
+    > div:nth-child(4) {
+      border: 0;
+    }
   }
 }
-@media (max-width: 720px) {
+@media (max-width: 760px) {
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .attribute-heading {
+    display: block;
+    h2 {
+      margin-bottom: 18px;
+    }
+    strong {
+      display: inline-block;
+    }
+  }
+  .score {
+    padding: 8px;
+    gap: 5px;
+  }
+  .attribute-icon {
+    font-size: 19px;
+  }
+  .sheet-header .quest-eyebrow {
+    letter-spacing: 0.08em;
+  }
+  h2 {
+    font-size: 21px;
+    gap: 13px;
+  }
+  .stats {
+    font-size: 12px;
+    > div {
+      padding: 0 4px;
+    }
+  }
+  footer span {
+    width: 100%;
+    text-align: right;
+  }
+  footer .submit {
+    padding: 0 12px;
+  }
+}
+@media (max-width: 370px) {
+  .attribute-icon {
+    display: none;
+  }
+  :deep(.q-field__prepend) {
+    padding-right: 6px;
+  }
+}
+</style>
+<style lang="scss">
+.character-options.q-menu,
+.character-options.q-dialog__inner > div {
+  background: #211431;
+  color: #f8f4fb;
+  border: 1px solid #76548a;
+  border-radius: 10px;
+  .q-item--active {
+    background: #432a55;
+    color: #ffdc96;
   }
 }
 </style>
