@@ -1,0 +1,101 @@
+// Use individual transforms to preserve the positioning of icons and Quasar transitions.
+@keyframes quest-arrive {
+  from {
+    opacity: 0;
+    translate: 0 min(14px, 2vh);
+  }
+}
+
+@keyframes quest-reveal {
+  from {
+    opacity: 0;
+    scale: 0.93;
+  }
+}
+
+@keyframes quest-glint {
+  40% {
+    scale: 1.45;
+    box-shadow: 0 0 10px 2px #ffdc92;
+  }
+}
+
+@keyframes quest-rule {
+  from {
+    scale: 0 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-shell,
+  .quest-dialog,
+  .not-found {
+    --quest-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+
+  .quest-page :is(.page-heading, .page-title, .sheet-header, .hero-copy),
+  .not-found-card {
+    animation: quest-arrive 400ms var(--quest-ease) backwards;
+  }
+
+  // Keep the hero's background stationary so the mascot blends with it during entry.
+  .home-hero img,
+  .session-art img,
+  .mission-image,
+  .poll-image {
+    animation: quest-reveal 580ms var(--quest-ease) 60ms backwards;
+  }
+
+  .quest-page :is(.stat-card, .items-grid > *, .quick-card, .feature-card, .config-card),
+  .character-sheet form > section {
+    animation: quest-arrive 360ms var(--quest-ease) 60ms backwards;
+    // Cap the delay even for long lists of saved characters or votes.
+    &:nth-child(2) {
+      animation-delay: 105ms;
+    }
+    &:nth-child(3) {
+      animation-delay: 150ms;
+    }
+    &:nth-child(n + 4) {
+      animation-delay: 195ms;
+    }
+  }
+
+  .quest-page :is(.mission-card, .poll-card, .form-card, .calendar-panel),
+  .quest-dialog h2,
+  .quest-page :is(.option-row, .traits, .portrait .frame img) {
+    animation: quest-arrive 320ms var(--quest-ease);
+  }
+
+  .quest-page :is(.heading-icon, h2 .crest),
+  .quest-dialog h2 .crest,
+  .nav-link.q-router-link--exact-active .q-icon {
+    animation: quest-reveal 420ms var(--quest-ease);
+  }
+
+  .quest-page .crest::after,
+  .quest-dialog .crest::after {
+    animation: quest-glint 620ms ease-out 240ms;
+  }
+
+  .quest-page .title-rule,
+  .quest-page h2::after {
+    transform-origin: left;
+    animation: quest-rule 520ms var(--quest-ease) 120ms backwards;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .quest-page .poll-link .item-card,
+    .nav-link .q-icon {
+      transition:
+        translate 180ms ease-out,
+        border-color 180ms ease-out;
+    }
+    .quest-page .poll-link:hover .item-card {
+      translate: 0 -2px;
+    }
+    .nav-link:hover .q-icon {
+      translate: 2px 0;
+    }
+  }
+}

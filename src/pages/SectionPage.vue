@@ -1,6 +1,6 @@
 <template>
   <q-page class="section-page quest-page">
-    <div class="page-content quest-content">
+    <div :key="section" class="page-content quest-content">
       <div class="page-heading">
         <div class="heading-icon crest"><q-icon :name="page.icon" size="30px" /></div>
         <div>
