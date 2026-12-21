@@ -4,6 +4,9 @@
       <div class="art-frame">
         <p class="art-kicker">SUA PRÓXIMA AVENTURA COMEÇA AQUI <span>✦</span></p>
         <div class="hero-orbit">
+          <span class="orbit-ring" aria-hidden="true">
+            <span class="orbit-light"></span>
+          </span>
           <img :src="logo" class="hero-image" alt="Mago em forma de dado com espada e cajado" />
         </div>
         <p class="art-caption">✦ &nbsp; Reúna sua party. Escreva sua história. &nbsp; ✦</p>
@@ -188,6 +191,13 @@ export default defineComponent({
   place-items: center;
   width: min(92%, 56vh, 590px);
   aspect-ratio: 1;
+}
+// Animate the ring separately so the mascot can blend with the page throughout its entrance.
+.orbit-ring {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
   border-radius: 50%;
   border: 1px solid #edca8370;
   outline: 1px solid #edca8344;
@@ -319,6 +329,75 @@ h1 {
   }
   span:last-child {
     transform: rotate(180deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .login-page {
+    --entrance-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+  .orbit-ring {
+    animation: summon 720ms var(--entrance-ease);
+  }
+  .orbit-light {
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    background: conic-gradient(transparent 30%, #ffe5a5 49%, transparent 50%);
+    mask: radial-gradient(closest-side, transparent calc(100% - 3px), black calc(100% - 2px));
+    opacity: 0;
+    animation: orbit-flash 1.1s ease-in-out;
+  }
+  .hero-image {
+    animation: arrive 680ms var(--entrance-ease) 100ms backwards;
+  }
+  .login-content {
+    animation: arrive 520ms var(--entrance-ease);
+  }
+  .brand-mark,
+  .art-caption {
+    animation: gild 900ms ease-out 180ms;
+  }
+  .panel-footer {
+    animation: unfold 600ms var(--entrance-ease) 220ms backwards;
+  }
+}
+@keyframes summon {
+  from {
+    opacity: 0;
+    transform: scale(0.78);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.025);
+  }
+}
+@keyframes orbit-flash {
+  0% {
+    transform: rotate(-135deg);
+  }
+  40%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(225deg);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(clamp(5px, 6vh - 16px, 24px)) scale(0.97);
+  }
+}
+@keyframes gild {
+  35% {
+    text-shadow: 0 0 16px #ffd58fb3;
+  }
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: scaleX(0.2);
   }
 }
 @media (max-width: 900px) {
