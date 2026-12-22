@@ -109,7 +109,7 @@
             <p class="muted">
               Arraste pela alça para reordenar. Marque um nome para riscá-lo e pular seus turnos.
             </p>
-            <ol>
+            <TransitionGroup tag="ol" name="initiative">
               <li
                 v-for="(entry, index) in state.entries"
                 :key="entry.id"
@@ -128,7 +128,7 @@
                   :aria-label="'Mover ' + entry.name + ' com as setas para cima ou para baixo'"
                   @keydown.up.prevent="move(index, index - 1)"
                   @keydown.down.prevent="move(index, index + 1)"
-                  @pointerdown="startDrag($event, index)"
+                  @pointerdown.prevent="startDrag($event, index)"
                   @pointermove="trackDrag"
                   @pointerup="finishDrag"
                   @lostpointercapture="drag = null"
@@ -160,7 +160,18 @@
                   <q-tooltip>Remover da ordem</q-tooltip>
                 </q-btn>
               </li>
-            </ol>
+            </TransitionGroup>
+            <Teleport to="body">
+              <div
+                v-if="drag"
+                class="drag-preview"
+                aria-hidden="true"
+                :style="{ '--x': drag.x + 'px', '--y': drag.y + 'px' }"
+              >
+                <q-icon name="drag_indicator" size="20px" />
+                <span :class="{ 'text-strike': drag.entry.skipped }">{{ drag.entry.name }}</span>
+              </div>
+            </Teleport>
           </template>
         </q-card>
       </div>
@@ -242,11 +253,20 @@ function submit() {
 function startDrag(event, index) {
   if (event.button !== 0 || drag.value) return
   event.currentTarget.setPointerCapture(event.pointerId)
-  drag.value = { from: index, to: index, pointerId: event.pointerId }
+  drag.value = {
+    from: index,
+    to: index,
+    entry: state.entries[index],
+    pointerId: event.pointerId,
+    x: event.clientX,
+    y: event.clientY,
+  }
 }
 
 function trackDrag(event) {
   if (drag.value?.pointerId !== event.pointerId) return
+  drag.value.x = event.clientX
+  drag.value.y = event.clientY
   const list = event.currentTarget.closest('ol')
   const { left, width } = list.getBoundingClientRect()
   const row = document.elementFromPoint(left + width / 2, event.clientY)?.closest('li')
@@ -524,6 +544,49 @@ li {
   border-radius: 50%;
   color: var(--gold);
   font-weight: 600;
+}
+.drag-preview {
+  position: fixed;
+  z-index: 6000;
+  pointer-events: none;
+  user-select: none;
+  left: 0;
+  top: 0;
+  translate: min(calc(var(--x) + 14px), calc(100vw - 100% - 8px))
+    clamp(8px, calc(var(--y) - 50%), calc(100vh - 100% - 8px));
+  width: max-content;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px 10px 10px;
+  max-width: min(320px, 75vw);
+  overflow-wrap: anywhere;
+  color: #fff1d6;
+  font-size: 16px;
+  background: linear-gradient(110deg, #543551, #281631);
+  border: 1px solid #edca83;
+  border-radius: 10px;
+  box-shadow:
+    0 8px 22px #0d031b88,
+    0 0 14px #edca8333;
+  .q-icon {
+    color: #edca83;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drag-preview {
+    transform-origin: left center;
+    animation: lift 150ms ease-out;
+  }
+  .initiative-move {
+    transition: transform 240ms ease-out;
+  }
+}
+@keyframes lift {
+  from {
+    opacity: 0;
+    transform: scale(0.86) rotate(-3deg);
+  }
 }
 .handle {
   background: none;
