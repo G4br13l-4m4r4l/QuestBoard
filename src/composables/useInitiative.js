@@ -1,15 +1,7 @@
-import { computed, reactive, watch } from 'vue'
+import { computed, reactive } from 'vue'
 
 export function useInitiative() {
-  const key = 'questboard:initiative:' + (localStorage.getItem('email') || 'guest')
   const state = reactive({ entries: [], currentId: null, round: 1 })
-  try {
-    const saved = JSON.parse(localStorage.getItem(key))
-    if (Array.isArray(saved?.entries)) Object.assign(state, saved)
-  } catch {
-    // Ignore malformed local data.
-  }
-  watch(state, () => localStorage.setItem(key, JSON.stringify(state)))
 
   const active = computed(() => state.entries.filter((entry) => !entry.skipped))
   const position = computed(() => active.value.findIndex((entry) => entry.id === state.currentId))

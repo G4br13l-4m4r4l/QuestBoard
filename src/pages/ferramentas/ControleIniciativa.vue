@@ -66,7 +66,7 @@
               icon="chevron_left"
               label="Voltar"
               :disable="!canGoBack"
-              @click="step(-1)"
+              @click="changeTurn(-1)"
             />
             <q-btn
               unelevated
@@ -75,7 +75,7 @@
               icon-right="chevron_right"
               label="Próximo"
               :disable="!current"
-              @click="step(1)"
+              @click="changeTurn(1)"
             />
           </div>
         </q-card>
@@ -169,7 +169,7 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import { useInitiative } from '../../composables/useInitiative'
 
 const { state, current, timeline, canGoBack, add, step, toggle, remove, move, restart } =
@@ -182,6 +182,49 @@ const rail = ref(null)
 watch(current, () => {
   rail.value.scrollLeft = 0
 })
+
+async function changeTurn(direction) {
+  const track = rail.value
+  if (timeline.value.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    step(direction)
+    return
+  }
+
+  track.scrollLeft = 0
+  track.getAnimations({ subtree: true }).forEach((animation) => animation.cancel())
+  const diamonds = [...track.querySelectorAll('.diamond')]
+  const previous = diamonds.map((node) => node.getBoundingClientRect())
+  step(direction)
+  await nextTick()
+  if (!rail.value) return
+
+  const timing = { duration: 400, easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)' }
+  track.querySelectorAll('.diamond').forEach((node, index) => {
+    const from = previous[index + direction]
+    const to = previous[index]
+    // The participant wrapping around enters from the edge instead of crossing the entire queue.
+    const x = from ? from.left + from.width / 2 - (to.left + to.width / 2) : direction * 48
+    const y = from ? from.top + from.height / 2 - (to.top + to.height / 2) : 0
+    node.animate(
+      [
+        {
+          translate: `${x}px ${y}px`,
+          scale: from ? from.width / to.width : 0.7,
+          opacity: from ? 1 : 0,
+        },
+        { translate: '0 0', scale: 1, opacity: 1 },
+      ],
+      timing,
+    )
+    node.nextElementSibling.animate(
+      [
+        { translate: `${direction * 28}px 0`, opacity: 0 },
+        { translate: '0 0', opacity: 1 },
+      ],
+      timing,
+    )
+  })
+}
 
 function initials(value) {
   const words = value.split(/\s+/)
@@ -264,7 +307,6 @@ function finishDrag(event) {
   scrollbar-width: thin;
   scrollbar-color: #9272ab transparent;
   margin-bottom: 12px;
-  background: radial-gradient(ellipse at 10% 50%, #edca831c, transparent 55%);
 }
 .track {
   display: flex;
@@ -276,11 +318,18 @@ function finishDrag(event) {
   &::before {
     content: '';
     position: absolute;
-    left: 12px;
+    left: 0;
     right: 0;
     height: 2px;
-    background: linear-gradient(90deg, var(--gold), #dbb86f 40%, #ab90c8 85%, transparent);
-    box-shadow: 0 0 9px #edca8344;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--gold) 36px,
+      #dbb86f 40%,
+      #ab90c8 85%,
+      transparent
+    );
+    filter: drop-shadow(0 0 4px #edca8344);
   }
   strong {
     position: absolute;
