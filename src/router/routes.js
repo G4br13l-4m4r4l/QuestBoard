@@ -32,6 +32,10 @@ const routes = [
         component: () => import('../pages/votacoes/DetalheVotacao.vue'),
       },
       { path: 'ferramentas', component: sectionPage, props: { section: 'ferramentas' } },
+      {
+        path: 'ferramentas/iniciativa',
+        component: () => import('../pages/ferramentas/ControleIniciativa.vue'),
+      },
       { path: 'config', component: () => import('../pages/config/config.vue') },
     ],
   },
