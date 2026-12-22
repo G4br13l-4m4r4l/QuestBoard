@@ -214,8 +214,8 @@ function characterCard(sheet) {
   return {
     id: sheet.id,
     title: sheet.name,
-    meta: `${sheet.customSpecies || sheet.species} · ${sheet.role} · Nível I`,
-    description: `${sheet.campaign} · ${stats['Vida máxima']} PV · ${stats['Mana máxima']} de mana`,
+    meta: `${sheet.system ?? 'Terravoid'} · ${sheet.customSpecies || sheet.species} · ${sheet.role} · Nível I`,
+    description: `${sheet.campaign} · ${stats['Vida máxima']} PV · ${sheet.system === 'D&D 5e' ? 'CA ' + stats.CA : stats['Mana máxima'] + ' de mana'}`,
     tag: 'Abrir ficha',
     icon: 'person',
     image: sheet.image,

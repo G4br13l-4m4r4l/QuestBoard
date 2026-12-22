@@ -4,13 +4,27 @@
       <header class="sheet-header">
         <q-btn flat round icon="arrow_back" to="/campanhas" aria-label="Voltar para campanhas" />
         <div>
-          <div class="quest-eyebrow">✦ &nbsp; Terravoid · Nível I &nbsp; ✦</div>
+          <div class="quest-eyebrow">✦ &nbsp; {{ system }} · Nível I &nbsp; ✦</div>
           <h1>{{ id ? 'Ficha do personagem' : 'Novo personagem' }}</h1>
         </div>
       </header>
       <p v-if="!sheet" role="alert">Ficha não encontrada neste navegador.</p>
-      <q-form v-else @submit="save">
+      <q-form v-else :key="system" @submit="save">
         <section>
+          <q-select
+            v-if="!id"
+            class="q-mb-lg"
+            dark
+            outlined
+            label="Sistema de jogo"
+            popup-content-class="character-options"
+            :model-value="system"
+            :options="['Terravoid', 'D&D 5e']"
+            :disable="processingImage"
+            @update:model-value="switchSystem"
+          >
+            <template #prepend><q-icon name="mdi-dice-d20-outline" /></template>
+          </q-select>
           <h2><q-icon class="crest" name="mdi-account-circle-outline" />Identidade</h2>
           <div class="grid">
             <q-input
@@ -38,8 +52,8 @@
               outlined
               hide-bottom-space
               v-model="sheet.species"
-              label="Espécie"
-              :options="[...Object.keys(species), 'Personalizada']"
+              :label="dnd ? 'Raça e sub-raça' : 'Espécie'"
+              :options="dnd ? Object.keys(races) : [...Object.keys(species), 'Personalizada']"
               :rules="[required]"
               ><template #prepend><q-icon name="mdi-dna" /></template
             ></q-select>
@@ -50,7 +64,7 @@
               hide-bottom-space
               v-model="sheet.role"
               label="Classe inicial"
-              :options="Object.keys(classes)"
+              :options="Object.keys(dnd ? roles : classes)"
               :rules="[required]"
               ><template #prepend><q-icon name="mdi-chess-knight" /></template
             ></q-select>
@@ -97,7 +111,7 @@
               ><template #prepend><q-icon name="mdi-creation" /></template
             ></q-select>
           </div>
-          <div v-if="lineage || role" class="grid traits">
+          <div v-if="!dnd && (lineage || role)" class="grid traits">
             <div v-if="lineage">
               <strong>{{ lineage.element }} · {{ lineage.skill }}</strong>
               <p>{{ lineage.effect }}</p>
@@ -109,7 +123,8 @@
           </div>
         </section>
 
-        <section>
+        <DndFields v-if="dnd" v-model="sheet" @processing="processingImage = $event" />
+        <section v-else>
           <div class="attribute-heading">
             <h2><q-icon class="crest" name="mdi-dice-d20-outline" />Atributos</h2>
             <strong aria-live="polite" :class="{ warning: remaining === null || remaining < 0 }">{{
@@ -173,7 +188,7 @@
           </p>
         </section>
 
-        <section>
+        <section v-if="!dnd">
           <h2><q-icon class="crest" name="mdi-sword-cross" />Equipamentos</h2>
           <div class="grid">
             <q-select
@@ -215,7 +230,7 @@
           <p>Limite de 10 itens, incluindo as armas. Itens pequenos ficam fora da contagem.</p>
         </section>
 
-        <section v-if="caster || starcan">
+        <section v-if="!dnd && (caster || starcan)">
           <h2><q-icon class="crest" name="mdi-creation" />Magias</h2>
           <template v-if="caster">
             <p>
@@ -242,7 +257,7 @@
             ><template #prepend><q-icon name="mdi-star-four-points" /></template
           ></q-input>
         </section>
-        <section>
+        <section v-if="!dnd">
           <h2>
             <q-icon class="crest" name="mdi-book-open-page-variant-outline" />História e proezas
           </h2>
@@ -282,7 +297,8 @@
         </section>
         <p v-if="error" role="alert" class="warning">{{ error }}</p>
         <footer class="row items-center justify-end q-gutter-sm">
-          <span v-if="remaining !== 0">{{ balance }}</span>
+          <span v-if="dnd">{{ abilityError(sheet) }}</span>
+          <span v-else-if="remaining !== 0">{{ balance }}</span>
           <q-btn flat no-caps label="Cancelar" to="/campanhas" />
           <q-btn
             unelevated
@@ -290,7 +306,7 @@
             class="submit"
             icon="mdi-check-decagram-outline"
             type="submit"
-            :disable="remaining !== 0 || processingImage"
+            :disable="invalidScores || processingImage"
             :label="id ? 'Salvar alterações' : 'Criar personagem'"
           />
         </footer>
@@ -302,6 +318,8 @@
 <script setup>
 import { computed, ref } from 'vue'
 import CharacterPortrait from './CharacterPortrait.vue'
+import DndFields from './DndFields.vue'
+import { newDndSheet, races, roles, abilityError } from '@/data/dnd5e.js'
 import { useRouter } from 'vue-router'
 import { menuPages } from '@/data/menuPages.js'
 import {
@@ -349,6 +367,7 @@ const sheet = ref(
   props.id
     ? loadCharacters().find((item) => item.id === props.id)
     : {
+        system: 'Terravoid',
         name: '',
         campaign: campaigns[0],
         species: null,
@@ -362,12 +381,24 @@ const sheet = ref(
 )
 const error = ref('')
 const processingImage = ref(false)
+const system = computed(() => sheet.value?.system ?? 'Terravoid')
+const dnd = computed(() => system.value === 'D&D 5e')
+const drafts = {}
+function switchSystem(next) {
+  const { name, campaign, image } = sheet.value
+  drafts[system.value] = sheet.value
+  sheet.value = { ...(drafts[next] ?? newDndSheet()), name, campaign, image }
+  error.value = ''
+}
 const lineage = computed(() => species[sheet.value.species])
 const role = computed(() => classes[sheet.value.role])
 const caster = computed(() => sheet.value.role === 'Canalizador')
 const starcan = computed(() => sheet.value.species === 'Starcan')
 const custom = computed(() => sheet.value.species === 'Personalizada')
 const remaining = computed(() => remainingPoints(sheet.value.attributes))
+const invalidScores = computed(() =>
+  dnd.value ? !!abilityError(sheet.value) : remaining.value !== 0,
+)
 const balance = computed(() => {
   const n = remaining.value
   if (n === null) return 'Use números inteiros a partir de zero'
@@ -386,19 +417,24 @@ function checkInventory(value) {
   return count + sheet.value.weapons.length <= 10 || 'O inventário excede 10 itens.'
 }
 function save() {
-  if (remaining.value !== 0 || processingImage.value) return
-  const data = { ...sheet.value }
-  if (!custom.value) {
-    delete data.customSpecies
-    delete data.traits
-  }
-  if (!caster.value) {
-    delete data.element
-    delete data.spell
-  }
-  if (!starcan.value) {
-    delete data.birthElement
-    delete data.innateSpell
+  if (invalidScores.value || processingImage.value) return
+  const data = { ...sheet.value, system: system.value }
+  if (dnd.value) {
+    if (data.species !== 'Meio-elfo') data.bonuses = []
+    if (data.background !== 'Personalizado') delete data.customBackground
+  } else {
+    if (!custom.value) {
+      delete data.customSpecies
+      delete data.traits
+    }
+    if (!caster.value) {
+      delete data.element
+      delete data.spell
+    }
+    if (!starcan.value) {
+      delete data.birthElement
+      delete data.innateSpell
+    }
   }
   try {
     saveCharacter(data)

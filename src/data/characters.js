@@ -1,3 +1,6 @@
+import { abilityError, dndStats } from './dnd5e.js'
+import { domains, patrons, spellFields, validSelection } from './dndSpells.js'
+
 export const points = 40
 export const attributes = [
   'Força',
@@ -133,6 +136,7 @@ export function modifier(value) {
 }
 
 export function combatStats(sheet) {
+  if (sheet.system === 'D&D 5e') return dndStats(sheet)
   const a = sheet.attributes
   const equipment = armor[sheet.armor]
   return {
@@ -168,7 +172,15 @@ export function loadCharacters() {
 
 export function saveCharacter(sheet) {
   const sheets = readCharacters()
-  if (remainingPoints(sheet.attributes) !== 0) throw new Error('Distribuição inválida')
+  if (sheet.system === 'D&D 5e' ? abilityError(sheet) : remainingPoints(sheet.attributes) !== 0)
+    throw new Error('Distribuição inválida')
+  if (
+    sheet.system === 'D&D 5e' &&
+    ((sheet.role === 'Clérigo' && !domains[sheet.domain]) ||
+      (sheet.role === 'Bruxo' && !patrons[sheet.patron]) ||
+      spellFields(sheet).some((field) => !validSelection(field, sheet[field.key])))
+  )
+    throw new Error('Seleção de magias inválida')
   if (sheet.id) {
     const index = sheets.findIndex((item) => item.id === sheet.id)
     if (index < 0) throw new Error('Ficha indisponível')
