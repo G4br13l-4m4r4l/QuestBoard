@@ -33,6 +33,10 @@ const routes = [
       },
       { path: 'ferramentas', component: sectionPage, props: { section: 'ferramentas' } },
       {
+        path: 'ferramentas/rolador',
+        component: () => import('../pages/ferramentas/RoladorDados.vue'),
+      },
+      {
         path: 'ferramentas/iniciativa',
         component: () => import('../pages/ferramentas/ControleIniciativa.vue'),
       },

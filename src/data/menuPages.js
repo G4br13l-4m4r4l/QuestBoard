@@ -270,11 +270,12 @@ export const menuPages = {
         items: [
           {
             title: 'Rolador de dados',
+            to: '/ferramentas/rolador',
             meta: 'Dados de RPG',
-            description: 'Espaço reservado para rolagens e histórico de resultados.',
+            description: 'Role dados em 3D e acompanhe os resultados da mesa.',
             icon: 'casino',
-            tag: 'Em breve',
-            color: 'grey-7',
+            tag: 'Disponível',
+            color: 'positive',
           },
           {
             title: 'Controle de iniciativa',

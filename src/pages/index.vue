@@ -6,7 +6,7 @@
         <q-toolbar-title>
           <router-link to="/" class="toolbar-brand"><span>✦</span> QUESTBOARD</router-link>
         </q-toolbar-title>
-        <div>v0.0.8</div>
+        <div>v0.0.9</div>
       </q-toolbar>
     </q-header>
 

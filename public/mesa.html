@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mesa de dados</title>
+    <style>
+      html,
+      body,
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <script type="module">
+      import DiceBox from './dice-box/dice-box.es.js'
+
+      // A página hospedeira descarta este contexto junto com os workers ao sair.
+      if (document.createElement('canvas').getContext('webgl')) {
+        const box = new DiceBox({
+          container: 'body',
+          assetPath: new URL('./dice-box/assets/', location.href).pathname,
+          scale: 6,
+          delay: 55,
+          themeColor: '#8942ce',
+        })
+        window.tableReady = box.init().then(() => box)
+      }
+    </script>
+  </body>
+</html>

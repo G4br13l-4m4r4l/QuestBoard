@@ -2,8 +2,16 @@
 // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file
 
 import { defineConfig } from '#q-app'
+import { cpSync } from 'node:fs'
 
 export default defineConfig((/* ctx */) => {
+  // Dice Box loads its workers, theme and WASM relative to its own module.
+  const dicePackage = 'node_modules/@3d-dice/dice-box'
+  cpSync(`${dicePackage}/dist`, 'public/dice-box', {
+    recursive: true,
+    filter: (path) => !path.endsWith('.map') && !path.endsWith('.min.js'),
+  })
+  cpSync(`${dicePackage}/LICENSE`, 'public/dice-box/LICENSE')
   return {
     // https://v2.quasar.dev/quasar-cli-vite/prefetch-feature
     // preFetch: true,
