@@ -1,18 +1,28 @@
 <template>
-  <q-item clickable :to="props.link" exact class="nav-link">
+  <q-item
+    clickable
+    :to="props.link"
+    exact
+    class="nav-link"
+    :aria-label="props.compact ? props.label : undefined"
+  >
     <q-item-section v-if="props.icon" avatar>
       <q-icon :name="props.icon" />
     </q-item-section>
 
-    <q-item-section>
+    <q-item-section v-if="!props.compact">
       <q-item-label>{{ props.label }}</q-item-label>
       <q-item-label caption>{{ props.caption }}</q-item-label>
     </q-item-section>
+    <q-tooltip v-else anchor="center right" self="center left" class="menu-tip">
+      {{ props.label }}
+    </q-tooltip>
   </q-item>
 </template>
 
 <script setup>
 const props = defineProps({
+  compact: Boolean,
   label: {
     type: String,
     required: true,

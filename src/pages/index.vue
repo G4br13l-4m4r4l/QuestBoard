@@ -2,22 +2,52 @@
   <q-layout view="lHh Lpr lFf" class="app-shell">
     <q-header class="app-header">
       <q-toolbar class="app-toolbar">
-        <q-btn flat dense round icon="menu" aria-label="Abrir menu" @click="toggleLeftDrawer" />
+        <q-btn
+          flat
+          round
+          class="menu-toggle"
+          aria-controls="main-menu"
+          :aria-expanded="menuExpanded"
+          :aria-label="menuExpanded ? 'Recolher menu' : 'Abrir menu'"
+          @click="toggleLeftDrawer"
+        >
+          <span class="menu-icon" aria-hidden="true"><span /></span>
+        </q-btn>
         <q-toolbar-title>
           <router-link to="/" class="toolbar-brand"><span>✦</span> QUESTBOARD</router-link>
         </q-toolbar-title>
-        <div>v0.0.9</div>
+        <div>v0.1.0</div>
       </q-toolbar>
     </q-header>
 
-    <q-drawer v-model="leftDrawerOpen" show-if-above bordered :breakpoint="900" class="app-drawer">
-      <div class="drawer-content">
+    <q-drawer
+      v-model="leftDrawerOpen"
+      show-if-above
+      bordered
+      :breakpoint="900"
+      :mini="collapsed"
+      :mini-width="74"
+      no-mini-animation
+      class="app-drawer"
+      @on-layout="desktop = $event"
+    >
+      <div id="main-menu" class="drawer-content" :class="{ compact }">
         <div class="drawer-top">
-          <router-link to="/" class="drawer-brand"><span>✦</span> QUESTBOARD</router-link>
-          <p>Seu mundo de aventuras</p>
+          <q-btn
+            flat
+            round
+            icon="arrow_back"
+            class="drawer-close"
+            aria-label="Fechar menu"
+            @click="leftDrawerOpen = false"
+          />
+          <router-link to="/" class="drawer-brand" aria-label="QuestBoard">
+            <span>✦</span><template v-if="!compact"> QUESTBOARD</template>
+          </router-link>
+          <p v-if="!compact">Seu mundo de aventuras</p>
         </div>
 
-        <div class="drawer-profile">
+        <div v-if="!compact" class="drawer-profile">
           <q-avatar><img alt="Foto do perfil" :src="avatarUrl" /></q-avatar>
           <div class="profile-copy">
             <div class="profile-name">
@@ -28,16 +58,31 @@
           </div>
         </div>
 
-        <p class="drawer-label">EXPLORAR</p>
+        <p v-if="!compact" class="drawer-label">EXPLORAR</p>
         <nav aria-label="Explorar">
           <q-list class="nav-list">
-            <EssentialLink label="Visão geral" caption="Sua jornada" icon="dashboard" link="/" />
-            <EssentialLink v-for="link in linksList" :key="link.label" v-bind="link" />
+            <EssentialLink
+              v-for="link in linksList"
+              :key="link.label"
+              v-bind="link"
+              :compact="compact"
+            />
           </q-list>
         </nav>
 
         <div class="drawer-bottom">
-          <q-btn flat no-caps icon="logout" label="Sair da aventura" @click="logoutUser" />
+          <q-btn
+            flat
+            no-caps
+            icon="logout"
+            aria-label="Sair da aventura"
+            :label="compact ? undefined : 'Sair da aventura'"
+            @click="logoutUser"
+          >
+            <q-tooltip v-if="compact" anchor="center right" self="center left" class="menu-tip">
+              Sair da aventura
+            </q-tooltip>
+          </q-btn>
         </div>
       </div>
     </q-drawer>
@@ -61,6 +106,7 @@ const route = useRoute()
 onMounted(refreshAvatar)
 
 const linksList = [
+  { label: 'Visão geral', caption: 'Sua jornada', icon: 'dashboard', link: '/' },
   { label: 'Sessões', caption: 'Agenda e registros', icon: 'event', link: '/sessoes' },
   { label: 'Campanhas', caption: 'Heróis e histórias', icon: 'groups', link: '/campanhas' },
   { label: 'Biblioteca', caption: 'Conhecimento do mundo', icon: 'menu_book', link: '/biblioteca' },
@@ -71,6 +117,10 @@ const linksList = [
 ]
 
 const leftDrawerOpen = ref(false)
+const desktop = ref(false)
+const collapsed = ref(false)
+const compact = computed(() => desktop.value && collapsed.value)
+const menuExpanded = computed(() => leftDrawerOpen.value && !compact.value)
 const displayName = computed(() => {
   route.path
   return localStorage.getItem('displayName') || 'Aventureiro'
@@ -81,7 +131,8 @@ const userEmail = computed(() => {
 })
 
 function toggleLeftDrawer() {
-  leftDrawerOpen.value = !leftDrawerOpen.value
+  if (desktop.value) collapsed.value = !collapsed.value
+  else leftDrawerOpen.value = !leftDrawerOpen.value
 }
 
 async function logoutUser() {
@@ -108,6 +159,47 @@ async function logoutUser() {
   padding: 0 28px;
   gap: 14px;
 }
+.menu-toggle,
+.drawer-close {
+  color: #dbb86f;
+}
+.menu-icon {
+  display: grid;
+  gap: 4px;
+
+  &::before,
+  &::after,
+  span {
+    content: '';
+    width: 20px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transform-origin: left center;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform 240ms var(--quest-ease);
+    }
+  }
+}
+.menu-toggle[aria-expanded='true'] .menu-icon {
+  &::before {
+    transform: translate(1px, 6px) rotate(-45deg) scaleX(0.55);
+  }
+  &::after {
+    transform: translate(1px, -6px) rotate(45deg) scaleX(0.55);
+  }
+}
+.drawer-close {
+  display: none;
+}
+:global(.app-shell .q-drawer--mobile .drawer-close) {
+  display: inline-flex;
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+}
 .toolbar-brand,
 .drawer-brand {
   color: #f8f4fb;
@@ -132,11 +224,14 @@ async function logoutUser() {
   font-size: var(--drawer-avatar-size);
 }
 .drawer-content {
+  overflow-x: clip;
+  white-space: nowrap;
   display: flex;
   flex-direction: column;
   min-height: 100%;
 }
 .drawer-top {
+  position: relative;
   padding: 30px 24px 24px;
   border-bottom: 1px solid rgba(219, 184, 111, 0.13);
 }
@@ -293,5 +388,35 @@ async function logoutUser() {
   .app-toolbar {
     padding: 0 14px;
   }
+}
+.compact {
+  .drawer-top {
+    padding: 14px 0;
+    text-align: center;
+  }
+  .drawer-brand span {
+    margin: 0;
+    font-size: 26px;
+  }
+  .nav-list {
+    display: block;
+    padding: 10px;
+  }
+  .drawer-bottom {
+    padding-inline: 10px;
+  }
+  .drawer-bottom :deep(.q-btn) {
+    justify-content: center;
+    color: #dbb86f;
+  }
+}
+:global(.q-tooltip.menu-tip) {
+  padding: 7px 12px;
+  background: #38214c;
+  color: #f8f4fb;
+  border: 1px solid rgba(219, 184, 111, 0.4);
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
 }
 </style>

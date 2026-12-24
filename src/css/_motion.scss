@@ -26,11 +26,43 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .app-shell :is(.q-drawer, .q-drawer__backdrop, .app-header, .q-page-container) {
+    transition: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .app-shell,
   .quest-dialog,
   .not-found {
     --quest-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+
+  // Keep the slide running after Quasar removes its temporary layout animation class.
+  .app-shell {
+    --menu-slide: 280ms var(--quest-ease);
+
+    .q-drawer:not(.no-transition) {
+      transition:
+        transform var(--menu-slide),
+        width var(--menu-slide) !important;
+
+      &.q-layout--prevent-focus {
+        visibility: hidden;
+        transition:
+          transform var(--menu-slide),
+          visibility 0s 280ms !important;
+      }
+    }
+
+    .app-header {
+      transition: left var(--menu-slide) !important;
+    }
+
+    .q-page-container {
+      transition: padding-left var(--menu-slide) !important;
+    }
   }
 
   .quest-page :is(.page-heading, .page-title, .sheet-header, .hero-copy),
