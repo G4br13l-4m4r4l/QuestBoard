@@ -15,6 +15,15 @@ export const defaults = {
 export const maxRooms = (w, h) => Math.min(60, Math.floor(w / 7) * Math.floor(h / 7))
 
 export const terrain = { water: 4, trail: 5, bridge: 6, river: 7 }
+
+export function terrainAfterStroke(current, value) {
+  if (value === terrain.trail && (current === terrain.river || current === terrain.bridge))
+    return terrain.bridge
+  if (value === terrain.river && (current === terrain.trail || current === terrain.bridge))
+    return terrain.bridge
+  return value
+}
+
 export function blankMap(width, height) {
   return {
     kind: 'dungeon',
@@ -49,6 +58,7 @@ export function paint(map, tool, start, end, object = 'chest') {
     delete objects[index]
     return
   }
+  const value = terrain[tool] ?? (tool === 'erase' ? 0 : tool === 'secret' ? 3 : 1)
   const left = Math.min(start.x, end.x),
     right = Math.max(start.x, end.x)
   const top = Math.min(start.y, end.y),
@@ -64,12 +74,9 @@ export function paint(map, tool, start, end, object = 'chest') {
       const i = y * width + x
       // Arrastar entre duas salas preserva as extremidades e os objetos existentes.
       if (tool === 'secret' && cells[i] && source !== index) continue
-      const crossing =
-        (tool === 'trail' && cells[i] === terrain.river) ||
-        (tool === 'river' && cells[i] === terrain.trail)
-      cells[i] = crossing
-        ? terrain.bridge
-        : (terrain[tool] ?? (tool === 'erase' ? 0 : tool === 'secret' ? 3 : 1))
+      const next = terrainAfterStroke(cells[i], value)
+      if (next === terrain.bridge && cells[i] === terrain.bridge) continue
+      cells[i] = next
       if (cells[i] !== 1 && !(tool === 'trail' && objects[i] === 'city')) delete objects[i]
     }
   }

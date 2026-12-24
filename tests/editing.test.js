@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { blankMap, terrain } from '../src/pages/ferramentas/mapas/dungeon.js'
+import { blankMap, paint, terrain } from '../src/pages/ferramentas/mapas/dungeon.js'
 import {
   bounds,
   place,
@@ -67,4 +67,24 @@ test('a estrada sobre um rio mantém a ponte mesmo com várias passadas', () => 
   brushLine(map, { x: 8, y: 0 }, { x: 8, y: 15 }, terrain.river, 1)
   for (let i = 0; i < 2; i++) brushLine(map, { x: 0, y: 8 }, { x: 15, y: 8 }, terrain.trail, 1)
   assert.equal(map.cells[8 * 16 + 8], terrain.bridge)
+})
+
+test('retraçar estrada ou rio preserva a ponte e seus objetos até a remoção explícita', () => {
+  const map = blankMap(16, 16)
+  const crossing = { x: 8, y: 8 }
+  const index = 8 * map.width + 8
+  const road = () => paint(map, 'trail', { x: 0, y: 8 }, { x: 15, y: 8 })
+  const river = () => paint(map, 'river', { x: 8, y: 0 }, { x: 8, y: 15 })
+  road()
+  river()
+  assert.equal(map.cells[index], terrain.bridge)
+  paint(map, 'object', crossing, crossing, 'torch')
+  const original = draftMap(map)
+  road()
+  assert.deepEqual(map, original)
+  river()
+  assert.deepEqual(map, original)
+  paint(map, 'erase', crossing, crossing)
+  assert.equal(map.cells[index], 0)
+  assert.equal(map.objects[index], undefined)
 })

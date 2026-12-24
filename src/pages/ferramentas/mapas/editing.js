@@ -1,4 +1,4 @@
-import { terrain } from './dungeon.js'
+import { terrain, terrainAfterStroke } from './dungeon.js'
 
 export function draftMap(map) {
   return { ...map, cells: map.cells.slice(), objects: { ...map.objects } }
@@ -83,13 +83,7 @@ export function brushLine(map, a, b, value, size) {
     for (let y = Math.max(0, cy - radius); y <= Math.min(map.height - 1, cy + radius); y++) {
       for (let x = Math.max(0, cx - radius); x <= Math.min(map.width - 1, cx + radius); x++) {
         const i = y * map.width + x
-        const tile = map.cells[i]
-        const crossing =
-          (value === terrain.river || value === terrain.trail) &&
-          (tile === terrain.bridge ||
-            (tile === terrain.river && value === terrain.trail) ||
-            (tile === terrain.trail && value === terrain.river))
-        setCell(map, i, crossing ? terrain.bridge : value)
+        setCell(map, i, terrainAfterStroke(map.cells[i], value))
       }
     }
   }

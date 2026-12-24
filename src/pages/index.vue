@@ -84,10 +84,12 @@ function toggleLeftDrawer() {
   leftDrawerOpen.value = !leftDrawerOpen.value
 }
 
-function logoutUser() {
+async function logoutUser() {
+  const failure = await router.push('/login')
+  if (failure || route.path !== '/login') return
+
   localStorage.removeItem('email')
   localStorage.removeItem('login')
-  router.push('/login')
 }
 </script>
 
