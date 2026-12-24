@@ -9,6 +9,7 @@ const routes = [
       { path: 'sessoes', component: sectionPage, props: { section: 'sessoes' } },
       { path: 'sessoes/nova', component: () => import('../pages/sessoes/NovaSessao.vue') },
       { path: 'campanhas', component: sectionPage, props: { section: 'campanhas' } },
+      { path: 'campanhas/nova', component: () => import('../pages/campanhas/NovaCampanha.vue') },
       {
         path: 'campanhas/personagens/novo',
         component: () => import('../pages/campanhas/FichaPersonagem.vue'),
@@ -19,6 +20,10 @@ const routes = [
         props: true,
       },
       { path: 'biblioteca', component: sectionPage, props: { section: 'biblioteca' } },
+      {
+        path: 'biblioteca/grimorios',
+        component: () => import('../pages/biblioteca/Grimorios.vue'),
+      },
       { path: 'missoes', component: sectionPage, props: { section: 'missoes' } },
       { path: 'missoes/nova', component: () => import('../pages/missoes/NovaMissao.vue') },
       {

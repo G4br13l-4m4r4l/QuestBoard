@@ -322,6 +322,7 @@ import DndFields from './DndFields.vue'
 import { newDndSheet, races, roles, abilityError } from '@/data/dnd5e.js'
 import { useRouter } from 'vue-router'
 import { menuPages } from '@/data/menuPages.js'
+import { loadCampaigns } from '@/data/campaigns.js'
 import {
   armor,
   attributes,
@@ -360,9 +361,8 @@ const statIcons = {
 
 const props = defineProps({ id: String })
 const router = useRouter()
-const campaigns = menuPages.campanhas.groups
-  .find((group) => group.title === 'Campanhas')
-  .items.map((item) => item.title)
+const exampleCampaigns = menuPages.campanhas.groups.find((group) => group.title === 'Campanhas')
+const campaigns = [...loadCampaigns(), ...exampleCampaigns.items].map((item) => item.title)
 const sheet = ref(
   props.id
     ? loadCharacters().find((item) => item.id === props.id)

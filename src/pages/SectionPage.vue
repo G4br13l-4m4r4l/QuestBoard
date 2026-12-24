@@ -28,8 +28,10 @@
           section === 'sessoes'
             ? 'Esta agenda inclui exemplos. As sessões criadas são salvas neste navegador.'
             : section === 'campanhas'
-              ? 'Esta página inclui exemplos. Suas fichas de Terravoid ficam salvas neste navegador.'
-              : 'Dados de exemplo para visualizar a estrutura desta seção.'
+              ? 'Esta página inclui exemplos. Suas campanhas e fichas ficam salvas neste navegador.'
+              : section === 'biblioteca'
+                ? 'Os livros em Grimórios estão disponíveis para leitura e download. Os demais dados são exemplos.'
+                : 'Dados de exemplo para visualizar a estrutura desta seção.'
         }}
       </div>
 
@@ -165,6 +167,18 @@
                     </div>
                     <div class="item-meta">{{ item.meta }}</div>
                     <p class="item-description">{{ item.description }}</p>
+                    <q-expansion-item
+                      v-if="item.details?.length"
+                      dark
+                      dense
+                      label="Detalhes da história"
+                      class="q-mt-sm"
+                    >
+                      <div v-for="[label, value] in item.details" :key="label" class="q-mt-sm">
+                        <strong>{{ label }}</strong>
+                        <p class="item-description" style="white-space: pre-wrap">{{ value }}</p>
+                      </div>
+                    </q-expansion-item>
                   </div>
                 </div>
               </q-card-section>
@@ -181,6 +195,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { menuPages } from '@/data/menuPages.js'
 import { loadMissions } from '@/data/missions.js'
+import { loadCampaigns } from '@/data/campaigns.js'
 import { loadSessions } from '@/data/sessions.js'
 import { loadCharacters, combatStats } from '@/data/characters.js'
 
@@ -193,7 +208,7 @@ const addActions = {
 }
 const addAction = computed(() => addActions[props.section])
 const campaignGroupActions = {
-  Campanhas: { label: 'Adicionar campanha', icon: 'add' },
+  Campanhas: { label: 'Adicionar campanha', icon: 'add', to: '/campanhas/nova' },
   Personagens: {
     label: 'Adicionar personagem',
     icon: 'person_add',
@@ -206,6 +221,25 @@ const localPolls = ref([])
 const localSessions = ref([])
 const missions = ref([])
 const characters = ref([])
+const campaigns = ref([])
+function campaignCard(campaign) {
+  const { participants, style, context, villain, plot, notes } = campaign
+  return {
+    id: campaign.id,
+    title: campaign.title,
+    description: campaign.description,
+    meta: `${style} · ${participants} ${participants === 1 ? 'participante' : 'participantes'}`,
+    icon: 'auto_stories',
+    tag: 'Ativa',
+    color: 'positive',
+    details: [
+      ['Contexto', context],
+      ['Vilão', villain],
+      ['Plot', plot],
+      ['Anotações extras', notes],
+    ].filter(([, value]) => value),
+  }
+}
 function itemLink(item) {
   return props.section === 'votacoes' && item.id ? `/votacoes/exemplo/${item.id}` : item.to
 }
@@ -225,11 +259,14 @@ function characterCard(sheet) {
 }
 const groups = computed(() => {
   if (props.section === 'campanhas') {
-    return page.value.groups.map((group) =>
-      group.title === 'Personagens'
-        ? { ...group, items: [...characters.value.map(characterCard), ...group.items] }
-        : group,
-    )
+    const cards = {
+      Campanhas: campaigns.value.map(campaignCard),
+      Personagens: characters.value.map(characterCard),
+    }
+    return page.value.groups.map((group) => ({
+      ...group,
+      items: [...(cards[group.title] ?? []), ...group.items],
+    }))
   }
   if (props.section !== 'sessoes') return page.value.groups
 
@@ -244,7 +281,7 @@ const stats = computed(() => {
     const total = count + characters.value.length
     const average = (count * Number(base[2].value) + characters.value.length) / total
     return [
-      base[0],
+      { ...base[0], value: Number(base[0].value) + campaigns.value.length },
       { ...base[1], value: total },
       { ...base[2], value: average.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) },
     ]
@@ -274,7 +311,10 @@ watch(
   (section) => {
     if (section === 'missoes') missions.value = loadMissions()
     if (section === 'sessoes') localSessions.value = loadSessions()
-    if (section === 'campanhas') characters.value = loadCharacters()
+    if (section === 'campanhas') {
+      campaigns.value = loadCampaigns()
+      characters.value = loadCharacters()
+    }
   },
   { immediate: true },
 )
