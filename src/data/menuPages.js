@@ -268,9 +268,9 @@ export const menuPages = {
     icon: 'casino',
     description: 'Acesse utilitários para conduzir encontros e preparar aventuras.',
     stats: [
-      { label: 'Ferramentas', value: '4', icon: 'build' },
+      { label: 'Ferramentas', value: '5', icon: 'build' },
       { label: 'Para a mesa', value: '2', icon: 'sports_esports' },
-      { label: 'Para preparar', value: '2', icon: 'edit_note' },
+      { label: 'Para preparar', value: '3', icon: 'edit_note' },
     ],
     groups: [
       {
@@ -316,6 +316,17 @@ export const menuPages = {
             icon: 'auto_awesome',
             tag: 'Em breve',
             color: 'grey-7',
+          },
+          {
+            title: 'Gerador de mapas e masmorras',
+            desktopOnly: true,
+            to: '/ferramentas/mapas',
+            meta: 'Exploração',
+            description:
+              'Crie desde masmorras até mapas regionais e continentais. Exporte em imagem ou PDF.',
+            icon: 'map',
+            tag: 'Disponível',
+            color: 'positive',
           },
         ],
       },

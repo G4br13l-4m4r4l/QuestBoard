@@ -1,3 +1,5 @@
+import { Platform } from 'quasar'
+
 const sectionPage = () => import('../pages/SectionPage.vue')
 
 const routes = [
@@ -37,6 +39,11 @@ const routes = [
         component: () => import('../pages/votacoes/DetalheVotacao.vue'),
       },
       { path: 'ferramentas', component: sectionPage, props: { section: 'ferramentas' } },
+      {
+        path: 'ferramentas/mapas',
+        beforeEnter: () => (Platform.is.mobile ? '/ferramentas' : true),
+        component: () => import('../pages/ferramentas/mapas/EditorMapa.vue'),
+      },
       {
         path: 'ferramentas/rolador',
         component: () => import('../pages/ferramentas/RoladorDados.vue'),

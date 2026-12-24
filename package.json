@@ -16,8 +16,11 @@
   "dependencies": {
     "@3d-dice/dice-box": "^1.1.4",
     "@quasar/extras": "^2.1.0",
+    "konva": "^10.14.0",
+    "pdf-lib": "^1.17.1",
     "quasar": "^2.34.0",
     "vue": "^3.5.22",
+    "vue-konva": "^4.0.1",
     "vue-router": "^5.0.6"
   },
   "devDependencies": {

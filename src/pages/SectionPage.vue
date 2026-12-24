@@ -193,6 +193,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
+import { Platform } from 'quasar'
 import { menuPages } from '@/data/menuPages.js'
 import { loadMissions } from '@/data/missions.js'
 import { loadCampaigns } from '@/data/campaigns.js'
@@ -258,6 +259,12 @@ function characterCard(sheet) {
   }
 }
 const groups = computed(() => {
+  if (props.section === 'ferramentas' && Platform.is.mobile) {
+    return page.value.groups.map((group) => ({
+      ...group,
+      items: group.items.filter((item) => !item.desktopOnly),
+    }))
+  }
   if (props.section === 'campanhas') {
     const cards = {
       Campanhas: campaigns.value.map(campaignCard),
@@ -275,6 +282,11 @@ const groups = computed(() => {
   )
 })
 const stats = computed(() => {
+  if (props.section === 'ferramentas') {
+    const [session, preparation] = groups.value.map((group) => group.items.length)
+    const counts = [session + preparation, session, preparation]
+    return page.value.stats.map((stat, i) => ({ ...stat, value: counts[i] }))
+  }
   if (props.section === 'campanhas') {
     const base = page.value.stats
     const count = Number(base[1].value)
