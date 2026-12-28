@@ -9,27 +9,30 @@
         <q-btn flat round icon="logout" aria-label="Sair" @click="logout" /> </q-toolbar
     ></q-header>
     <q-page-container><router-view :key="$route.path" /></q-page-container>
-    <q-footer
-      ><nav aria-label="Menu principal">
+    <q-footer>
+      <nav
+        aria-label="Menu principal"
+        :style="{ '--tab-count': tabs.length, '--active-tab': activeTab }"
+      >
         <router-link
-          v-for="[path, icon, label] in tabs"
+          v-for="([path, icon, label], index) in tabs"
           :key="path"
           :to="path"
-          :class="{
-            selected: $route.path === path || (path != '/m' && $route.path.startsWith(path + '/')),
-          }"
+          :class="{ selected: index === activeTab }"
         >
           <q-icon :name="icon" size="23px" />{{ label }}
         </router-link>
-      </nav></q-footer
-    >
+      </nav>
+    </q-footer>
   </q-layout>
 </template>
 <script setup>
-import { useRouter } from 'vue-router'
+import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { avatarUrl, refreshAvatar } from '@/composables/profileAvatar.js'
 refreshAvatar()
 const router = useRouter()
+const route = useRoute()
 const tabs = [
   ['/m', 'home', 'Início'],
   ['/m/fichas', 'mdi-card-account-details-outline', 'Fichas'],
@@ -37,6 +40,11 @@ const tabs = [
   ['/m/votacoes', 'how_to_vote', 'Votações'],
   ['/m/config', 'settings', 'Ajustes'],
 ]
+const activeTab = computed(() => {
+  const section = route.path.split('/')[2]
+  return section ? tabs.findIndex(([path]) => path === '/m/' + section) : 0
+})
+
 function logout() {
   localStorage.removeItem('email')
   localStorage.removeItem('login')
@@ -69,12 +77,24 @@ function logout() {
     padding-bottom: env(safe-area-inset-bottom);
     border-top: 1px solid #61436a;
   }
-  nav {
-    display: flex;
+  .q-footer nav {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--tab-count), minmax(0, 1fr));
     max-width: 640px;
     margin: auto;
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: calc(100% / var(--tab-count));
+      transform: translateX(calc(100% * var(--active-tab)));
+      border-top: 2px solid #edca83;
+      background: linear-gradient(#edca831a, transparent);
+      pointer-events: none;
+    }
     a {
-      flex: 1;
+      position: relative;
       display: grid;
       justify-items: center;
       align-content: center;
@@ -83,12 +103,18 @@ function logout() {
       color: #cbbad8;
       font-size: clamp(10px, 2.9vw, 12px);
       min-height: 64px;
-      border-top: 2px solid transparent;
+      padding-top: 2px;
     }
     .selected {
-      border-color: #edca83;
       color: #ffdf9e;
-      background: linear-gradient(#edca831a, transparent);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      &::before {
+        transition: transform 280ms var(--quest-ease);
+      }
+      a {
+        transition: color 180ms ease-out;
+      }
     }
   }
   .mobile-content {
