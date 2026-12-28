@@ -34,9 +34,42 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .app-shell,
+  .mobile-shell,
   .quest-dialog,
   .not-found {
     --quest-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+
+  .mobile-shell .mobile-content > * {
+    animation: quest-arrive 360ms var(--quest-ease) backwards;
+  }
+
+  .mobile-shell .quest-page:not(.mobile-home) .mobile-content {
+    > :nth-child(3) {
+      animation-delay: 60ms;
+    }
+    > :nth-child(4) {
+      animation-delay: 120ms;
+    }
+    > :nth-child(n + 5) {
+      animation-delay: 180ms;
+    }
+  }
+
+  .mobile-home .mobile-content {
+    > .hero {
+      animation: quest-reveal 420ms var(--quest-ease) 60ms backwards;
+    }
+
+    > h2,
+    > .tools {
+      animation-delay: 120ms;
+    }
+
+    > h2:last-of-type,
+    > .quest-link {
+      animation-delay: 180ms;
+    }
   }
 
   // Keep the slide running after Quasar removes its temporary layout animation class.
@@ -78,6 +111,7 @@
     animation: quest-reveal 580ms var(--quest-ease) 60ms backwards;
   }
 
+  .mobile-shell .quest-content > :is(.layout, .board) > *,
   .quest-page :is(.stat-card, .items-grid > *, .quick-card, .feature-card, .config-card),
   .character-sheet form > section {
     animation: quest-arrive 360ms var(--quest-ease) 60ms backwards;

@@ -1,5 +1,7 @@
 import { defineRouter } from '#q-app'
 import routes from './routes.js'
+import { Platform } from 'quasar'
+import { mobileDestination } from './mobileRoutes.js'
 
 import {
   createMemoryHistory,
@@ -33,13 +35,16 @@ export default defineRouter((/* { store, ssrContext } */) => {
     // quasar.conf.js -> build -> publicPath
     history: createHistory(import.meta.env.QUASAR_VUE_ROUTER_BASE),
   })
-  Router.beforeEach(async (to) => {
+  Router.beforeEach(async (to, from) => {
     const login = localStorage.getItem('login')
 
     if (to.path === '/login') return true
 
     if (login == null || login == '' || login == 'false') {
       return '/login'
+    }
+    if (!to.meta.mobile && (Platform.is.mobile || from.meta.mobile)) {
+      return mobileDestination(to.path)
     }
     return true
   })

@@ -1,8 +1,10 @@
 import { Platform } from 'quasar'
+import { mobileRoutes } from './mobileRoutes.js'
 
 const sectionPage = () => import('../pages/SectionPage.vue')
 
 const routes = [
+  mobileRoutes,
   { path: '/login', component: () => import('../pages/login/Login.vue') },
   {
     path: '/',
