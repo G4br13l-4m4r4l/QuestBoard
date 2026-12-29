@@ -21,6 +21,10 @@ export const mobileRoutes = {
     },
     { path: 'ferramentas', component: () => import('../pages/mobile/FerramentasMobile.vue') },
     {
+      path: 'ferramentas/temporizador',
+      component: () => import('../pages/ferramentas/Temporizador.vue'),
+    },
+    {
       path: 'ferramentas/rolador',
       component: () => import('../pages/ferramentas/RoladorDados.vue'),
     },
@@ -45,7 +49,7 @@ export function mobileDestination(path) {
   if (/^\/campanhas\/personagens\/[^/]+(?:\/combate)?$/.test(target))
     return target.replace('/campanhas/personagens/', '/m/fichas/')
   if (
-    /^\/(config|ferramentas(\/(rolador|iniciativa))?|votacoes(\/(local|exemplo)\/[^/]+)?)$/.test(
+    /^\/(config|ferramentas(\/(rolador|iniciativa|temporizador))?|votacoes(\/(local|exemplo)\/[^/]+)?)$/.test(
       target,
     )
   )

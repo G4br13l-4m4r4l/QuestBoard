@@ -13,6 +13,7 @@ test('mobile mantém os links disponíveis e limita os demais', () => {
     '/ferramentas/mapas': '/m/ferramentas',
     '/ferramentas/rolador': '/m/ferramentas/rolador',
     '/ferramentas/iniciativa': '/m/ferramentas/iniciativa',
+    '/ferramentas/temporizador': '/m/ferramentas/temporizador',
     '/votacoes/local/123': '/m/votacoes/local/123',
     '/votacoes/nova': '/m',
     '/config': '/m/config',

@@ -3,6 +3,7 @@
     <q-header
       ><q-toolbar>
         <router-link class="brand" to="/m">✦ QUESTBOARD</router-link><q-space />
+        <TimerLink />
         <q-btn flat round to="/m/config" aria-label="Meu perfil"
           ><q-avatar size="32px"><img :src="avatarUrl" alt="" /></q-avatar
         ></q-btn>
@@ -28,8 +29,11 @@
 </template>
 <script setup>
 import { computed } from 'vue'
+import TimerLink from '@/components/TimerLink.vue'
+import { provideTimer } from '@/composables/useTimer.js'
 import { useRoute, useRouter } from 'vue-router'
 import { avatarUrl, refreshAvatar } from '@/composables/profileAvatar.js'
+provideTimer()
 refreshAvatar()
 const router = useRouter()
 const route = useRoute()
@@ -72,6 +76,13 @@ function logout() {
     color: #ffdf9e;
     text-decoration: none;
     margin-left: 6px;
+  }
+  @media (max-width: 380px) {
+    .q-toolbar:has(.timer-link) .brand {
+      font-size: 13px;
+      letter-spacing: 0.03em;
+      margin-left: 0;
+    }
   }
   .q-footer {
     padding-bottom: env(safe-area-inset-bottom);

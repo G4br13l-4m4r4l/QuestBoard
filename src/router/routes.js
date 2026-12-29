@@ -52,6 +52,10 @@ const routes = [
       },
       { path: 'ferramentas', component: sectionPage, props: { section: 'ferramentas' } },
       {
+        path: 'ferramentas/temporizador',
+        component: () => import('../pages/ferramentas/Temporizador.vue'),
+      },
+      {
         path: 'ferramentas/mapas',
         beforeEnter: () => (Platform.is.mobile ? '/ferramentas' : true),
         component: () => import('../pages/ferramentas/mapas/EditorMapa.vue'),

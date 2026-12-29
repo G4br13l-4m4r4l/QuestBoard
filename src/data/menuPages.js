@@ -252,8 +252,8 @@ export const menuPages = {
     description: 'Acesse utilitários para conduzir encontros e preparar aventuras.',
     stats: [
       { label: 'Ferramentas', value: '5', icon: 'build' },
-      { label: 'Para a mesa', value: '2', icon: 'sports_esports' },
-      { label: 'Para preparar', value: '3', icon: 'edit_note' },
+      { label: 'Para a mesa', value: '3', icon: 'sports_esports' },
+      { label: 'Para preparar', value: '2', icon: 'edit_note' },
     ],
     groups: [
       {
@@ -278,20 +278,21 @@ export const menuPages = {
             tag: 'Disponível',
             color: 'positive',
           },
+          {
+            title: 'Temporizador e cronômetro',
+            to: '/ferramentas/temporizador',
+            meta: 'Controle de tempo',
+            description: 'Faça uma contagem regressiva ou cronometre a sessão e registre voltas.',
+            icon: 'timer',
+            tag: 'Disponível',
+            color: 'positive',
+          },
         ],
       },
       {
         title: 'Preparação',
         subtitle: 'Ideias para o mestre',
         items: [
-          {
-            title: 'Temporizador',
-            meta: 'Controle de tempo',
-            description: 'Espaço reservado para intervalos e desafios cronometrados.',
-            icon: 'timer',
-            tag: 'Em breve',
-            color: 'grey-7',
-          },
           {
             title: 'Geradores de conteúdo',
             meta: 'Inspiração',

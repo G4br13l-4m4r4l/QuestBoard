@@ -6,6 +6,9 @@
     <router-link to="/m/ferramentas/iniciativa"
       ><q-icon name="mdi-sword-cross" />Iniciativa</router-link
     >
+    <router-link to="/m/ferramentas/temporizador"
+      ><q-icon name="timer" />Temporizador e cronômetro</router-link
+    >
   </div>
 </template>
 <style scoped>
@@ -28,6 +31,13 @@ a {
   font:
     17px Georgia,
     serif;
+}
+a:last-child {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
 }
 .q-icon {
   font-size: 32px;

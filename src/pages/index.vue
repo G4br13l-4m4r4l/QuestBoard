@@ -16,7 +16,8 @@
         <q-toolbar-title>
           <router-link to="/" class="toolbar-brand"><span>✦</span> QUESTBOARD</router-link>
         </q-toolbar-title>
-        <div>v0.1.1</div>
+        <TimerLink />
+        <div>v0.1.2</div>
       </q-toolbar>
     </q-header>
 
@@ -99,9 +100,12 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import EssentialLink from '@/components/EssentialLink.vue'
 import HomePage from '@/pages/index/index.vue'
+import TimerLink from '@/components/TimerLink.vue'
+import { provideTimer } from '@/composables/useTimer.js'
 import { avatarUrl, refreshAvatar } from '@/composables/profileAvatar.js'
 
 const router = useRouter()
+provideTimer()
 const route = useRoute()
 onMounted(refreshAvatar)
 

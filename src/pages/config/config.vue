@@ -126,7 +126,7 @@
           <q-card-section>
             <h2><q-icon class="crest" name="mdi-information-outline" />Sobre o QuestBoard</h2>
             <p class="text-grey-7 q-mb-none">
-              Espaço para reunir campanhas, sessões e decisões do seu grupo. Versão 0.0.1.
+              Espaço para reunir campanhas, sessões e decisões do seu grupo. Versão 0.1.2.
             </p>
           </q-card-section>
         </q-card>
