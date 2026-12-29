@@ -78,24 +78,7 @@ export const menuPages = {
       {
         title: 'Personagens',
         subtitle: 'Heróis do grupo',
-        items: [
-          {
-            title: 'Lyra Ventosul',
-            meta: 'Elfa · Patrulheira · Nível 4',
-            description: 'Exploradora que conhece os caminhos da floresta.',
-            icon: 'person',
-            tag: 'Jogadora',
-            color: 'primary',
-          },
-          {
-            title: 'Borin Marteloferro',
-            meta: 'Anão · Guerreiro · Nível 4',
-            description: 'Defensor do grupo e guardião de antigas promessas.',
-            icon: 'person',
-            tag: 'Jogador',
-            color: 'primary',
-          },
-        ],
+        items: [],
       },
     ],
   },

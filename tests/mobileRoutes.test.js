@@ -8,6 +8,7 @@ test('mobile mantém os links disponíveis e limita os demais', () => {
     '/': '/m',
     '/campanhas': '/m/fichas',
     '/campanhas/personagens/abc': '/m/fichas/abc',
+    '/campanhas/personagens/abc/combate': '/m/fichas/abc/combate',
     '/campanhas/personagens/novo': '/m/fichas/novo',
     '/ferramentas/mapas': '/m/ferramentas',
     '/ferramentas/rolador': '/m/ferramentas/rolador',

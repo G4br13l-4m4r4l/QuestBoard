@@ -2,10 +2,12 @@
   <q-page class="quest-page">
     <div class="quest-content character-sheet">
       <header class="sheet-header">
-        <q-btn flat round icon="arrow_back" to="/campanhas" aria-label="Voltar para campanhas" />
+        <q-btn flat round icon="arrow_back" :to="returnPath" aria-label="Voltar" />
         <div>
           <div class="quest-eyebrow">✦ &nbsp; {{ system }} · Nível I &nbsp; ✦</div>
-          <h1>{{ id ? 'Ficha do personagem' : 'Novo personagem' }}</h1>
+          <h1>
+            {{ desktopEdit ? 'Editar ficha' : id ? 'Ficha do personagem' : 'Novo personagem' }}
+          </h1>
         </div>
       </header>
       <p v-if="!sheet" role="alert">Ficha não encontrada neste navegador.</p>
@@ -299,7 +301,7 @@
         <footer class="row items-center justify-end q-gutter-sm">
           <span v-if="dnd">{{ abilityError(sheet) }}</span>
           <span v-else-if="remaining !== 0">{{ balance }}</span>
-          <q-btn flat no-caps label="Cancelar" to="/campanhas" />
+          <q-btn flat no-caps label="Cancelar" :to="returnPath" />
           <q-btn
             unelevated
             no-caps
@@ -323,6 +325,7 @@ import { newDndSheet, races, roles, abilityError } from '@/data/dnd5e.js'
 import { useRouter } from 'vue-router'
 import { menuPages } from '@/data/menuPages.js'
 import { loadCampaigns } from '@/data/campaigns.js'
+import { desktopCharacter, saveDesktopCharacter } from '@/data/desktopCharacters.js'
 import {
   armor,
   attributes,
@@ -359,13 +362,18 @@ const statIcons = {
   Mitigação: 'mdi-shield-outline',
 }
 
-const props = defineProps({ id: String })
+const props = defineProps({ id: String, desktopEdit: Boolean })
+const returnPath = props.desktopEdit
+  ? '/campanhas/personagens/' + encodeURIComponent(props.id)
+  : '/campanhas'
 const router = useRouter()
 const exampleCampaigns = menuPages.campanhas.groups.find((group) => group.title === 'Campanhas')
 const campaigns = [...loadCampaigns(), ...exampleCampaigns.items].map((item) => item.title)
 const sheet = ref(
   props.id
-    ? loadCharacters().find((item) => item.id === props.id)
+    ? props.desktopEdit
+      ? desktopCharacter(props.id)
+      : loadCharacters().find((item) => item.id === props.id)
     : {
         system: 'Terravoid',
         name: '',
@@ -379,6 +387,8 @@ const sheet = ref(
         inventory: '',
       },
 )
+if (sheet.value?.campaign && !campaigns.includes(sheet.value.campaign))
+  campaigns.push(sheet.value.campaign)
 const error = ref('')
 const processingImage = ref(false)
 const system = computed(() => sheet.value?.system ?? 'Terravoid')
@@ -437,8 +447,9 @@ function save() {
     }
   }
   try {
-    saveCharacter(data)
-    router.push('/campanhas')
+    if (props.desktopEdit) saveDesktopCharacter(data)
+    else saveCharacter(data)
+    router.push(returnPath)
   } catch (cause) {
     error.value =
       cause.name === 'QuotaExceededError'

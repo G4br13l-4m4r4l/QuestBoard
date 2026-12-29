@@ -170,8 +170,7 @@ export function loadCharacters() {
   }
 }
 
-export function saveCharacter(sheet) {
-  const sheets = readCharacters()
+export function validateCharacter(sheet) {
   if (sheet.system === 'D&D 5e' ? abilityError(sheet) : remainingPoints(sheet.attributes) !== 0)
     throw new Error('Distribuição inválida')
   if (
@@ -181,6 +180,11 @@ export function saveCharacter(sheet) {
       spellFields(sheet).some((field) => !validSelection(field, sheet[field.key])))
   )
     throw new Error('Seleção de magias inválida')
+}
+
+export function saveCharacter(sheet) {
+  validateCharacter(sheet)
+  const sheets = readCharacters()
   if (sheet.id) {
     const index = sheets.findIndex((item) => item.id === sheet.id)
     if (index < 0) throw new Error('Ficha indisponível')

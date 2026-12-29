@@ -146,13 +146,16 @@
             </q-btn>
           </div>
           <p>{{ group.subtitle }}</p>
+          <p v-if="group.title === 'Personagens' && favoriteError" role="alert">
+            {{ favoriteError }}
+          </p>
         </div>
         <div class="items-grid">
           <component
             v-for="item in group.items"
             :key="item.id || item.title"
-            :is="itemLink(item) ? RouterLink : 'div'"
-            :to="itemLink(item)"
+            :is="itemLink(item) && !item.character ? RouterLink : 'div'"
+            :to="item.character ? undefined : itemLink(item)"
             :class="{ 'poll-link': itemLink(item) }"
           >
             <q-card flat bordered class="item-card">
@@ -162,8 +165,26 @@
                   <div v-else class="item-icon crest"><q-icon :name="item.icon" size="24px" /></div>
                   <div class="col">
                     <div class="row items-center justify-between q-col-gutter-sm">
-                      <h3>{{ item.title }}</h3>
-                      <q-badge :color="item.color" :label="item.tag" class="q-px-sm q-py-xs" />
+                      <h3 v-if="item.character">
+                        <router-link class="character-link" :to="item.to">{{
+                          item.title
+                        }}</router-link>
+                      </h3>
+                      <h3 v-else>{{ item.title }}</h3>
+                      <div v-if="item.character" class="row items-center">
+                        <q-badge :color="item.color" :label="item.tag" class="q-px-sm q-py-xs" />
+                        <FavoriteStar
+                          :name="item.title"
+                          :active="favorite === item.id"
+                          @toggle="toggle(item.id)"
+                        />
+                      </div>
+                      <q-badge
+                        v-else
+                        :color="item.color"
+                        :label="item.tag"
+                        class="q-px-sm q-py-xs"
+                      />
                     </div>
                     <div class="item-meta">{{ item.meta }}</div>
                     <p class="item-description">{{ item.description }}</p>
@@ -198,8 +219,12 @@ import { menuPages } from '@/data/menuPages.js'
 import { loadMissions } from '@/data/missions.js'
 import { loadCampaigns } from '@/data/campaigns.js'
 import { loadSessions } from '@/data/sessions.js'
-import { loadCharacters, combatStats } from '@/data/characters.js'
+import { combatStats } from '@/data/characters.js'
+import { desktopCharacters } from '@/data/desktopCharacters.js'
+import FavoriteStar from '@/components/FavoriteStar.vue'
+import { useFavorite } from '@/composables/useMobileCharacter.js'
 
+const { favorite, toggle, error: favoriteError } = useFavorite()
 const props = defineProps({ section: { type: String, required: true } })
 const page = computed(() => menuPages[props.section])
 const addActions = {
@@ -247,11 +272,12 @@ function itemLink(item) {
 function characterCard(sheet) {
   const stats = combatStats(sheet)
   return {
+    character: true,
     id: sheet.id,
     title: sheet.name,
     meta: `${sheet.system ?? 'Terravoid'} · ${sheet.customSpecies || sheet.species} · ${sheet.role} · Nível I`,
     description: `${sheet.campaign} · ${stats['Vida máxima']} PV · ${sheet.system === 'D&D 5e' ? 'CA ' + stats.CA : stats['Mana máxima'] + ' de mana'}`,
-    tag: 'Abrir ficha',
+    tag: sheet.demo ? 'Exemplo · Abrir ficha' : 'Abrir ficha',
     icon: 'person',
     image: sheet.image,
     color: 'secondary',
@@ -289,9 +315,8 @@ const stats = computed(() => {
   }
   if (props.section === 'campanhas') {
     const base = page.value.stats
-    const count = Number(base[1].value)
-    const total = count + characters.value.length
-    const average = (count * Number(base[2].value) + characters.value.length) / total
+    const total = characters.value.length
+    const average = characters.value.reduce((sum, sheet) => sum + (sheet.level || 1), 0) / total
     return [
       { ...base[0], value: Number(base[0].value) + campaigns.value.length },
       { ...base[1], value: total },
@@ -325,7 +350,7 @@ watch(
     if (section === 'sessoes') localSessions.value = loadSessions()
     if (section === 'campanhas') {
       campaigns.value = loadCampaigns()
-      characters.value = loadCharacters()
+      characters.value = desktopCharacters()
     }
   },
   { immediate: true },
@@ -430,6 +455,19 @@ h3 {
   padding-left: 20px;
   color: #d9cbe2;
   overflow-wrap: anywhere;
+}
+.character-link {
+  color: inherit;
+  text-decoration: none;
+}
+.character-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+}
+.favorite-star {
+  z-index: 1;
 }
 .poll-link {
   display: block;

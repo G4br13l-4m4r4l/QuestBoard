@@ -3,11 +3,11 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 export const sides = [4, 6, 8, 10, 12, 20, 100]
 export const maxDice = 20
 
-function numericRoll(faces) {
+export function numericRoll(faces) {
   return faces.map((size) => Math.floor(Math.random() * size) + 1)
 }
 
-export function useDiceRoller() {
+export function useDiceRoller({ lazy = false } = {}) {
   const counts = ref({ 20: 1 })
   const modifier = ref(0)
   const history = shallowRef([])
@@ -44,19 +44,28 @@ export function useDiceRoller() {
     box = null
     status.value = 'numeric'
   }
-  onMounted(() => {
+  function prepare() {
+    clearTimeout(timeout)
+    status.value = 'loading'
     timeout = setTimeout(fallback, 15000)
-  })
+  }
+  if (!lazy) onMounted(prepare)
+  function disconnect() {
+    clearTimeout(timeout)
+    box = null
+    status.value = 'idle'
+  }
   async function connect(event) {
+    const frame = event.target
     try {
-      const table = await event.target.contentWindow.tableReady
-      if (disposed || status.value !== 'loading') return
+      const table = await frame.contentWindow.tableReady
+      if (disposed || !frame.isConnected || status.value !== 'loading') return
       clearTimeout(timeout)
       if (!table) return fallback()
       box = table
       status.value = 'ready'
     } catch {
-      fallback()
+      if (frame.isConnected) fallback()
     }
   }
   onBeforeUnmount(() => {
@@ -124,6 +133,7 @@ export function useDiceRoller() {
     }
     last.value = entry
     history.value = [entry, ...history.value]
+    return values
   }
   return {
     counts,
@@ -137,6 +147,8 @@ export function useDiceRoller() {
     notation,
     validModifier,
     canRoll,
+    prepare,
+    disconnect,
     connect,
     change,
     roll,

@@ -3,19 +3,26 @@
     <div class="mobile-content">
       <div class="quest-eyebrow">✦ Mesa de aventuras</div>
       <h1>Olá, {{ name }}!</h1>
-      <router-link
-        class="hero"
-        :to="sheet ? '/m/fichas/' + encodeURIComponent(sheet.id) : '/m/fichas/novo'"
-      >
-        <span class="quest-eyebrow">{{ sheet?.campaign || 'Minhas fichas' }}</span>
-        <strong>{{ sheet?.name || 'Crie seu personagem' }}</strong>
-        <span v-if="sheet"
-          >{{ sheet.role }} · {{ combatStats(sheet)['Vida máxima'] }} PV máximos</span
-        >
-        <span class="action"
-          >{{ sheet ? 'Abrir ficha' : 'Criar ficha' }} <q-icon name="arrow_forward"
-        /></span>
-      </router-link>
+      <div class="hero">
+        <span class="quest-eyebrow">
+          <q-icon v-if="favorite === sheet.id" name="star" />
+          {{ sheet.demo ? 'Exemplo · ' : '' }}{{ sheet.system || 'Terravoid' }}
+        </span>
+        <strong>{{ sheet.name }}</strong>
+        <span>{{ sheet.role }} · Nível {{ sheet.level || 1 }}</span>
+        <CharacterResources :sheet="sheet" />
+        <div class="row q-gutter-sm">
+          <q-btn outline no-caps label="Abrir ficha" :to="path" />
+          <q-btn
+            unelevated
+            no-caps
+            color="quest-gold"
+            label="Combate"
+            icon="mdi-sword-cross"
+            :to="path + '/combate'"
+          />
+        </div>
+      </div>
       <h2>Acesso rápido</h2>
       <ToolLinks />
       <h2>Decisões do grupo</h2>
@@ -29,11 +36,16 @@
   </q-page>
 </template>
 <script setup>
-import { loadCharacters, combatStats } from '@/data/characters.js'
+import { mobileSheets } from '@/data/mobileCharacters.js'
+import { useFavorite } from '@/composables/useMobileCharacter.js'
+import CharacterResources from '@/components/CharacterResources.vue'
 import ToolLinks from '@/components/mobile/ToolLinks.vue'
 import QuestLink from '@/components/mobile/QuestLink.vue'
 const name = localStorage.getItem('displayName') || 'Aventureiro'
-const [sheet] = loadCharacters()
+const { favorite } = useFavorite()
+const sheets = mobileSheets()
+const sheet = sheets.find((item) => item.id === favorite.value) ?? sheets[0]
+const path = '/m/fichas/' + encodeURIComponent(sheet.id)
 </script>
 <style scoped>
 .hero {
@@ -57,10 +69,15 @@ strong {
     26px Georgia,
     serif;
 }
-.action {
-  color: #ffdf9e;
-  font-weight: bold;
-  padding-top: 16px;
-  margin-top: auto;
+.character-resources {
+  width: 100%;
+  margin-top: 4px;
+}
+.hero .row {
+  margin-top: 4px;
+}
+.hero .q-btn {
+  text-shadow: none;
+  padding: 0 10px;
 }
 </style>

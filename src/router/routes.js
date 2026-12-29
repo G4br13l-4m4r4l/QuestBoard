@@ -20,8 +20,18 @@ const routes = [
       },
       {
         path: 'campanhas/personagens/:id',
-        component: () => import('../pages/campanhas/FichaPersonagem.vue'),
+        component: () => import('../pages/campanhas/DetalhePersonagem.vue'),
         props: true,
+      },
+      {
+        path: 'campanhas/personagens/:id/combate',
+        component: () => import('../pages/campanhas/CombatePersonagem.vue'),
+        props: (route) => ({ id: route.params.id, desktop: true, key: route.params.id }),
+      },
+      {
+        path: 'campanhas/personagens/:id/editar',
+        component: () => import('../pages/campanhas/FichaPersonagem.vue'),
+        props: (route) => ({ id: route.params.id, desktopEdit: true }),
       },
       { path: 'biblioteca', component: sectionPage, props: { section: 'biblioteca' } },
       {

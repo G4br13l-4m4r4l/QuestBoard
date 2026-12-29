@@ -7,6 +7,48 @@
         <p>Campanhas, encontros e missões reunidos em um só lugar.</p>
       </div>
 
+      <q-card
+        v-if="sheet"
+        flat
+        tag="section"
+        class="favorite-card stat-card"
+        aria-label="Personagem favorito"
+      >
+        <q-avatar size="68px" class="portrait">
+          <img v-if="sheet.image" :src="sheet.image" alt="" />
+          <q-icon v-else name="mdi-shield-account-outline" size="38px" />
+        </q-avatar>
+        <div class="identity">
+          <p class="quest-eyebrow"><q-icon name="star" size="16px" /> Personagem favorito</p>
+          <h2>{{ sheet.name }}</h2>
+          <span
+            >{{ sheet.role }} · Nível {{ sheet.level || 1 }} ·
+            {{ sheet.system || 'Terravoid' }}</span
+          >
+        </div>
+        <CharacterResources :sheet="sheet" />
+        <div class="shortcuts">
+          <q-btn outline color="quest-gold" no-caps label="Abrir ficha" :to="path" />
+          <q-btn
+            unelevated
+            color="quest-gold"
+            no-caps
+            label="Modo de combate"
+            icon="mdi-sword-cross"
+            :to="path + '/combate'"
+          />
+        </div>
+      </q-card>
+      <q-btn
+        v-else
+        flat
+        no-caps
+        class="choose-favorite"
+        icon="star_border"
+        label="Escolher personagem favorito"
+        to="/campanhas"
+      />
+
       <section class="home-hero" aria-label="Boas-vindas ao QuestBoard">
         <div class="hero-copy">
           <p class="quest-eyebrow">CRÔNICAS DE VALDORA</p>
@@ -76,7 +118,13 @@
 <script setup>
 import Logo from '@/assets/logo_quest_2.jpg'
 import { menuPages } from '@/data/menuPages.js'
+import { desktopCombatCharacter } from '@/data/desktopCharacters.js'
+import { useFavorite } from '@/composables/useMobileCharacter.js'
+import CharacterResources from '@/components/CharacterResources.vue'
 
+const { favorite } = useFavorite()
+const sheet = favorite.value && desktopCombatCharacter(favorite.value)
+const path = sheet && '/campanhas/personagens/' + encodeURIComponent(sheet.id)
 const logo = Logo
 const nextSession = menuPages.sessoes.groups[0].items[0]
 const activeQuest = menuPages.missoes.groups[0].items[0]
@@ -96,6 +144,46 @@ const quickLinks = [
 </script>
 
 <style lang="scss" scoped>
+.choose-favorite {
+  display: flex;
+  width: fit-content;
+  margin: -12px auto 18px;
+  color: var(--gold);
+}
+.favorite-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 22px;
+  padding: 22px 26px;
+  color: #d3c5dd;
+  .portrait {
+    color: var(--gold);
+    border: 1px solid #997855;
+    background: radial-gradient(#54326e, #241535);
+  }
+  .identity {
+    flex: 2 1 210px;
+    overflow-wrap: anywhere;
+  }
+  h2 {
+    font:
+      28px/1.2 Georgia,
+      serif;
+    margin: 5px 0;
+    color: #fff1d6;
+  }
+  .character-resources {
+    flex: 1 1 190px;
+    max-width: 220px;
+  }
+  .shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
 .home-intro {
   margin-bottom: 26px;
 }

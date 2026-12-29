@@ -14,6 +14,11 @@ export const mobileRoutes = {
       component: () => import('../pages/mobile/fichas/FichaMobile.vue'),
     },
     { path: 'fichas/:id/editar', props: true, component: editor },
+    {
+      path: 'fichas/:id/combate',
+      props: true,
+      component: () => import('../pages/campanhas/CombatePersonagem.vue'),
+    },
     { path: 'ferramentas', component: () => import('../pages/mobile/FerramentasMobile.vue') },
     {
       path: 'ferramentas/rolador',
@@ -37,7 +42,7 @@ export const mobileRoutes = {
 export function mobileDestination(path) {
   const target = path.replace(/\/$/, '')
   if (target === '/campanhas') return '/m/fichas'
-  if (/^\/campanhas\/personagens\/[^/]+$/.test(target))
+  if (/^\/campanhas\/personagens\/[^/]+(?:\/combate)?$/.test(target))
     return target.replace('/campanhas/personagens/', '/m/fichas/')
   if (
     /^\/(config|ferramentas(\/(rolador|iniciativa))?|votacoes(\/(local|exemplo)\/[^/]+)?)$/.test(
